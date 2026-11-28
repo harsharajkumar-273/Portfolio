@@ -100,6 +100,7 @@ const jobs = [
 ];
 
 const posts = [
+  ['facebook-memcache', 'How Facebook Scaled Memcache'],
   ['discord-message-storage', 'Why Discord Coalesced Reads Before Moving to ScyllaDB'],
   ['twitter-snowflake', 'Why Twitter Built Snowflake IDs'],
   ['safe-retries', 'Safe Retries: What If the Server Already Did It?'],
