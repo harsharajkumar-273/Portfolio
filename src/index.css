@@ -106,7 +106,7 @@ nav a.active { color: var(--ink); }
 .stat:first-child { border-left: 0; padding-left: 0; }
 .stat strong { display: block; font-family: var(--serif); font-size: 38px; font-weight: 500; letter-spacing: -.03em; line-height: 1; color: var(--ink); }
 .stat strong small { margin-left: 4px; font-family: var(--font); font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-.stat span { display: block; margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.stat > span { display: block; margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 
 /* ───────── Sections ───────── */
 .section { padding-block: 48px; }
@@ -165,13 +165,14 @@ nav a.active { color: var(--ink); }
 .job .mini-links { margin-top: auto; padding-top: 10px; }
 
 /* open source */
-.oss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+.oss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px 20px; }
+#open-source.section { padding-block: 48px; }
 .oss-grid > div { display: flex; }
-.oss { position: relative; display: block; width: 100%; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s, transform .25s var(--ease), box-shadow .25s; }
+.oss { position: relative; display: block; width: 100%; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s, transform .25s var(--ease), box-shadow .25s; }
 .oss:hover { border-color: var(--line-strong); transform: translateY(-3px); box-shadow: 0 24px 40px -28px rgb(18 21 28 / .35); }
-.oss small { display: block; margin-bottom: 14px; font-size: 11px; font-weight: 600; letter-spacing: .09em; color: var(--muted); }
-.oss h3 { display: block; padding-right: 26px; font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); line-height: 1.25; }
-.oss p { margin-top: 10px; font-size: 14.5px; line-height: 1.7; }
+.oss small { display: block; margin-bottom: 10px; font-size: 11px; font-weight: 600; letter-spacing: .09em; color: var(--muted); }
+.oss h3 { display: block; padding-right: 26px; font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--ink); line-height: 1.25; }
+.oss p { margin-top: 6px; font-size: 14px; line-height: 1.6; }
 .oss > svg { position: absolute; top: 26px; right: 24px; color: var(--muted); }
 
 /* writing + background */
@@ -342,9 +343,9 @@ a.pub:hover strong { color: var(--accent); }
 /* Selective emphasis in descriptive copy */
 .hero-description strong, .card-intro strong, .case-notes p strong, .case-notes li strong, .job-text strong, .oss p strong, .more-projects p strong, .section-head > p strong { font-weight: 650; color: var(--ink); }
 
-.oss-links { margin-top: 12px; }
-.oss-breakdown { margin-top: 14px; border-top: 1px solid var(--line); }
-.oss-breakdown summary { padding-top: 14px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
+.oss-links { margin-top: 6px; }
+.oss-breakdown { margin-top: 8px; border-top: 1px solid var(--line); }
+.oss-breakdown summary { padding-top: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
 .oss-breakdown dl { margin: 18px 0; font-size: 14px; line-height: 1.7; }
 .oss-breakdown dt { margin-top: 16px; font-weight: 650; color: var(--ink); }
 .oss-breakdown dd { margin: 4px 0 0; }
