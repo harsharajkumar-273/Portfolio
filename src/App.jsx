@@ -92,7 +92,7 @@ const projects = [
 
 const moreProjects = [
   { name: 'LSM-Tree', text: 'A collaborative C++ storage engine with range scans across MemTables and SSTables; I maintain the project and review recovery behavior.', repo: 'lsm_tree' },
-  { name: 'Releasegate', text: 'Evolved from Checkout Release Recovery: an agent proposes a repair, and independent regression checks provide evidence for human review.', repo: 'Releasegate' },
+  { name: 'Releasegate', text: 'Evolved from Checkout Release Recovery: an agent proposes a repair, and independent regression checks provide evidence for human review.', repo: 'Releasegate', private: true },
   { name: 'Satya', text: 'Verifies UI claims against persisted API state with Playwright checks across eight test suites in CI.', repo: 'Satya-' },
 ];
 
@@ -172,6 +172,7 @@ const navItems = [
   ['open-source', 'Open source'],
   ['writing', 'Writing'],
   ['about', 'Background'],
+  ['currently', 'Currently'],
 ];
 const ease = [0.2, 0.7, 0.2, 1];
 
