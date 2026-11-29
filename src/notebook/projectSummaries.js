@@ -1,0 +1,7 @@
+// Short gallery labels; evidence remains qualified in the project overview.
+export const projectSummaries = {
+  pulse: { category: 'Distributed systems', destinationLabel: 'View benchmark', diagramLabel: 'API events pass through a Kafka queue to a consumer that commits writes to PostgreSQL.', verification: '11 API-level failure scenarios. In a local Docker run, all 12,945 acknowledged events reached PostgreSQL; 430 durable events/s and 854 ms p99.' },
+  cacr: { category: 'Cache consistency', destinationLabel: 'Consistency model', diagramLabel: 'Evidence signatures are checked before answer reuse, with a revalidation loop after updates.', verification: 'Reproducible experiments cover changed evidence, newly relevant chunks, and updates during generation. Uses BM25 and a mock generator; real-model inference results are pending.' },
+  codegraph: { category: 'Developer tooling', destinationLabel: 'Open explorer', diagramLabel: 'A changed function fans out to potentially affected callers and tests through reverse dependencies.', verification: 'Supports TypeScript, JavaScript, Python, and Go. Confidence labels and a documented evaluation method make uncertain dependencies and analysis limits visible.' },
+  proof: { category: 'Collaborative tools', destinationLabel: 'Open live app', diagramLabel: 'The editor branches into a browser HTML preview and a separate queued server PDF build.', verification: 'Used by a professor to maintain an online textbook. CI runs automated tests and frontend builds; heavier publication builds run on the server.' },
+};

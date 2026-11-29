@@ -1,11 +1,11 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, animate, motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, Code2, FileText, X, GitPullRequest, Mail, MapPin, GraduationCap } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { animate, motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { ArrowUpRight, ArrowRight, FileText, GitPullRequest, Mail, MapPin, GraduationCap, Search, Menu } from 'lucide-react';
 
-const loadDemos = () => import('./demos/InteractiveDemos');
-const CodeGraphDemo = lazy(() => loadDemos().then(m => ({ default: m.CodeGraphDemo })));
-const ProofdeskDemo = lazy(() => loadDemos().then(m => ({ default: m.ProofdeskDemo })));
-const PulseStreamDemo = lazy(() => loadDemos().then(m => ({ default: m.PulseStreamDemo })));
+import ProjectChapters from './notebook/ProjectChapters';
+import { HeroBlueprint } from './notebook/Architecture.jsx';
+import { buildSearchIndex } from './search/search';
+const SearchDialog = lazy(() => import('./search/SearchDialog'));
 
 const asset = path => `${import.meta.env.BASE_URL}${path}`;
 const resume = asset('Harsha-Raj-Kumar-Resume.pdf');
@@ -15,7 +15,17 @@ const coreFix = 'https://github.com/pytorch/pytorch/pull/191092';
 const barrierFix = 'https://github.com/pytorch/pytorch/pull/202783';
 const pulseBenchmark = `${github}/PulseStream#benchmark`;
 const linkedIn = 'https://www.linkedin.com/in/harsharajkumar273/';
-const email = 'harsha.raj.kumar@vanderbilt.edu';
+const email = 'harsharajkumar273@gmail.com';
+const feedbackDraft = new URLSearchParams({
+  view: 'cm',
+  fs: '1',
+  to: `Harsha Raj Kumar <${email}>`,
+  su: 'Feedback on your research projects',
+  body: 'Hi Harsha,\n\nI read about your research projects and wanted to share some feedback.\n\nMy suggestion or question:\n[Add your thoughts here]\n\nRelevant paper or resource (optional):\n[Add a link]\n\nBest,\n[Your name]',
+});
+const feedbackComposeUrl = `https://mail.google.com/mail/?${feedbackDraft}`;
+// Preserve the compose destination when Google needs an account selection or sign-in.
+const feedbackUrl = `https://accounts.google.com/AccountChooser/signinchooser?${new URLSearchParams({ service: 'mail', continue: feedbackComposeUrl })}`;
 
 const projects = [
   { id: 'cacr', tags: ['systems', 'dev'], name: 'CACR', category: 'CACHE CONSISTENCY · RAG', repo: 'CACR-Systems-4AI',
@@ -86,6 +96,12 @@ const moreProjects = [
   { name: 'Satya', text: 'Verifies UI claims against persisted API state with Playwright checks across eight test suites in CI.', repo: 'Satya-' },
 ];
 
+const currentWork = [
+  { id: 'model-voting', category: 'Independent research', title: 'Small-model voting for bug localization', status: 'Evaluation underway · results pending', text: 'Testing low-cost voting against keyword matching and a single-model attempt on 300 SWE-bench bug reports.', details: ['Compare two vote-aggregation methods across Ember and four small local models. The task predicts the buggy file from a real GitHub bug report and a repository file list.', 'The local-model evaluation is in progress. Ember evaluation is still pending API access; there are no final accuracy or cost conclusions yet.', 'The paper draft and analysis plan are prepared, with TMLR as the target venue.'], links: [] },
+  { id: 'transfer-correctness', category: 'Independent research', title: 'AI-written transfers under failure', status: 'Lab validated · model experiments pending', text: 'A seeded failure-testing lab checks money conservation, atomic transfers, and truthful responses under crashes and retries.', details: ['Seeded failures test money conservation, all-or-nothing transfers, and whether client responses reflect the actual outcome.', 'The lab catches planted bugs: four of six pass normal tests and fail only under injected failures. These are validation results for the lab, not results from AI-generated code.', 'The sandbox and analysis plan are ready. Model generation has not started; the planned experiment compares specification-only, skeleton, and pitfalls-aware prompts.', 'This is a simulated transfer system, not an implementation or evaluation of the real UPI network. The target is a workshop paper in February 2027.'], links: [] },
+  { id: 'maintenance', category: 'Ongoing maintenance', title: 'Keeping Proofdesk useful', text: 'Maintaining Proofdesk’s browser preview, build queue, and CI/CD with open-source contributors.', links: [{ label: 'Proofdesk', projectId: 'proof' }] },
+];
+
 const toolkit = [
   ['Languages', ['C++', 'Python', 'TypeScript', 'JavaScript', 'Go', 'Java', 'SQL']],
   ['Services & data', ['Node / Express', 'FastAPI', 'Kafka / Redpanda', 'PostgreSQL', 'Redis']],
@@ -94,7 +110,7 @@ const toolkit = [
 ];
 
 const jobs = [
-  { id: 'amplify', date: 'Aug 2026 – Present', role: 'Research Assistant, Software Engineering', org: 'Amplify GenAI Innovation Center', text: 'Implemented Projects with shared memory between chats across React/TypeScript and Python/AWS Lambda. Built schema-validated project, file-manifest, and memory APIs backed by three DynamoDB tables, with ownership checks and server-side chat-context integration. Also developed Majik APIs and PostgreSQL/pgvector retrieval.', links: [{ href: 'https://github.com/gaiin-platform/amplify-genai-backend/pull/393', label: 'Backend PR' }, { href: 'https://github.com/gaiin-platform/amplify-genai-frontend/pull/335', label: 'Frontend PR' }] },
+  { id: 'amplify', date: 'Aug 2026 – Present', role: 'Research Assistant, Software Engineering', org: 'Amplify GenAI Innovation Center', text: 'Software engineering research assistant at Vanderbilt’s Amplify GenAI Innovation Center.', links: [] },
   { id: 'beam', date: 'Oct 2025 – Aug 2026', role: 'Research Assistant, Machine Learning', org: 'VU-BEAM Lab', text: 'Implemented contrastive pretraining and supervised fine-tuning in ReCL, with PyTorch data loading and augmentation for ultrasound research.', links: [] },
   { id: 'math', date: 'Sep 2025 – May 2026', role: 'Research Assistant, Software Engineering', org: 'Mathematics Department', text: 'Co-developed Proofdesk with React/Monaco, Node/Express, and Y.js collaboration. Continue to maintain browser previews, queued Docker builds, and GitHub Actions CI/CD after the appointment.', links: [{ href: 'https://proofdesk.duckdns.org/', label: 'Live app' }, { href: `${github}/Proofdesk`, label: 'Source' }] },
 ];
@@ -165,7 +181,7 @@ const LinkedinIcon = () => <svg {...iconProps} fill="none" stroke="currentColor"
 const MediumIcon = () => <svg {...iconProps} fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>;
 
 const emphasis = [
-  'Projects with shared memory between chats', 'three merged fixes in PyTorch', 'measured performance',
+  'three merged fixes in PyTorch', 'measured performance',
   'right evidence', 'stored telemetry', 'Preview in the browser', 'what a change can affect',
   'evidence-signature checks', 'immutable snapshots', 'ordered evidence signature',
   'transaction isolation, replay-conflict handling', 'queued Docker builds',
@@ -190,10 +206,20 @@ function External({ href, children, className = '' }) {
   return <a className={className} href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={15} aria-hidden="true" /></a>;
 }
 
-function Reveal({ children, delay = 0, className = '', as = 'div' }) {
+function ProfileRail({ onSearch }) {
+  return <nav className="profile-rail" aria-label="Quick links">
+    <button onClick={onSearch} aria-label="Search portfolio" aria-keyshortcuts="Meta+K Control+K"><Search size={18} aria-hidden="true"/><span>Search</span></button>
+    <a href={github} target="_blank" rel="noreferrer"><GithubIcon/><span>GitHub</span></a>
+    <a href={linkedIn} target="_blank" rel="noreferrer"><LinkedinIcon/><span>LinkedIn</span></a>
+    <a href="https://medium.com/@simplyharsha" target="_blank" rel="noreferrer"><MediumIcon/><span>Medium</span></a>
+    <a href={resume} target="_blank" rel="noreferrer"><FileText size={18} aria-hidden="true"/><span>Résumé</span></a>
+  </nav>;
+}
+
+function Reveal({ children, delay = 0, className = '', as = 'div', id }) {
   const reduce = useReducedMotion();
   const Tag = motion[as];
-  return <Tag className={className} initial={reduce ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55, delay, ease }}>{children}</Tag>;
+  return <Tag id={id} className={className} initial={reduce ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55, delay, ease }}>{children}</Tag>;
 }
 
 function CountUp({ to }) {
@@ -210,151 +236,88 @@ function CountUp({ to }) {
   return <span ref={ref}>{n}</span>;
 }
 
-function DemoFallback() {
-  return <div className="try-demo demo-loading" aria-busy="true"><div className="try-header"><strong>Loading demo…</strong></div></div>;
-}
-
-const demos = { codegraph: CodeGraphDemo, proof: ProofdeskDemo, pulse: PulseStreamDemo };
-
-function Demo({ project }) {
-  const Component = demos[project.id];
-  if (!Component) return null;
-  return <Suspense fallback={<DemoFallback/>}><Component/></Suspense>;
-}
-
-function GraphThumb({ project }) {
-  return <div className="graph-thumb" aria-hidden="true">
-    {project.nodes.map((node, i) => <React.Fragment key={node}>
-      <span className={`graph-node n${i}`}>{node}</span>
-      {i < project.nodes.length - 1 && <i className="graph-edge"/>}
-    </React.Fragment>)}
-  </div>;
-}
-
-function CaseStudy({ project, onClose }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const previous = document.activeElement;
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    ref.current?.focus();
-    function keydown(event) {
-      if (event.key === 'Escape') onClose();
-      if (event.key === 'Tab') {
-        const items = ref.current.querySelectorAll('a[href],button,input,select,textarea');
-        const first = items[0], last = items[items.length - 1];
-        if (event.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
-    }
-    document.addEventListener('keydown', keydown);
-    return () => { document.body.style.overflow = oldOverflow; document.removeEventListener('keydown', keydown); previous?.focus(); };
-  }, [onClose]);
-  return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <motion.section className={`case-modal${demos[project.id] ? '' : ' no-demo'}`} ref={ref} role="dialog" aria-modal="true" aria-labelledby="case-title" tabIndex={-1} initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={{ duration: 0.26, ease }}>
-      <button className="close-button" onClick={onClose} aria-label="Close case study"><X size={20}/></button>
-      {demos[project.id] && <div className="case-demo"><Demo project={project}/></div>}
-      <div className="case-notes">
-        <p className="eyebrow">{project.category}</p><h2 id="case-title">{project.name}</h2><p className="case-intro"><Emphasis>{project.intro}</Emphasis></p>
-        <h3>My contribution</h3><p><Emphasis>{project.contribution}</Emphasis></p><h3>Engineering decision</h3><p><Emphasis>{project.decision}</Emphasis></p>
-        <h3>Evidence</h3><ul>{project.details.map(item => <li key={item}><Emphasis>{item}</Emphasis></li>)}</ul>
-        {project.command && <div className="reproduce"><span>Repository command</span><code>{project.command}</code><small>Follow repository setup instructions first.</small></div>}
-        <div className="case-actions"><External className="button primary" href={`${github}/${project.repo}`}>Repository</External>{project.live && <External className="button secondary" href={project.live}>Live app</External>}{project.links.map(link => <External key={link.href} className="button secondary" href={link.href}>{link.label}</External>)}</div>
-      </div>
-    </motion.section>
-  </motion.div>;
-}
-
-function ProjectCard({ project, onOpen }) {
-  const reduce = useReducedMotion();
-  const shot = project.screenshot;
-  const external = project.primary.href.startsWith('#') ? { href: `${github}/${project.repo}`, label: 'Source' } : project.primary;
-  return <motion.article className="project-card" whileHover={reduce ? undefined : { y: -4 }}>
-    <button className="card-thumb" onClick={() => onOpen(project)} aria-label={`Open ${project.name} demo and engineering notes`}>
-      {shot ? <img src={asset(shot.src)} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async"/> : <GraphThumb project={project}/>}
-      <span className="thumb-cta">{demos[project.id] ? 'Try the demo' : 'Read the notes'} <ArrowRight size={14}/></span>
-    </button>
-    <div className="card-body">
-      <p className="eyebrow">{project.category}</p>
-      <h3>{project.name}</h3>
-      <p className="card-intro"><Emphasis>{project.intro}</Emphasis></p>
-      <div className="stack">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
-      <div className="metric"><strong>{project.result}</strong><span>{project.unit}</span></div>
-      <div className="card-actions">
-        <button className="button primary sm" onClick={() => onOpen(project)}>{demos[project.id] ? 'Demo & notes' : 'Engineering notes'} <ArrowRight size={15}/></button>
-        <External className="button ghost sm" href={external.href}>{external.label}</External>
-        <External className="button ghost sm" href={`${github}/${project.repo}`}><Code2 size={14}/> Code</External>
-      </div>
-    </div>
-  </motion.article>;
-}
-
-function Projects({ onOpen, modalOpen }) {
-  const trackRef = useRef(null);
-  const hold = useRef(false);
-  const [playing, setPlaying] = useState(true);
-  const reduce = useReducedMotion();
-  const visible = useInView(trackRef, { amount: 0.3 });
-  useEffect(() => {
-    if (!playing || reduce || !visible || modalOpen) return;
-    const timer = setInterval(() => {
-      const track = trackRef.current;
-      if (!track || hold.current) return;
-      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      const card = track.firstElementChild;
-      track.scrollTo({ left: end ? 0 : track.scrollLeft + card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap), behavior: 'smooth' });
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [playing, reduce, visible, modalOpen]);
-  const featured = ['cacr', 'pulse', 'codegraph', 'proof'].map(id => projects.find(project => project.id === id));
-  return <>
-    {!reduce && <div className="project-playback"><button className="button ghost sm" onClick={() => setPlaying(value => !value)} aria-pressed={!playing}>{playing ? 'Pause scrolling' : 'Resume scrolling'}</button></div>}
-    <div ref={trackRef} onMouseEnter={() => { hold.current = true; }} onMouseLeave={() => { hold.current = false; }} onFocus={() => { hold.current = true; }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) hold.current = false; }} onTouchStart={() => setPlaying(false)} className="project-grid" role="region" aria-label="Featured projects, scroll horizontally" tabIndex={0}>
-      {featured.map(project => <ProjectCard key={project.id} project={project} onOpen={onOpen}/>)}
-    </div>
-    <details className="more-projects">
-      <summary>More projects <span>LSM-Tree · Releasegate · Satya</span></summary>
-      <ul>
-        {moreProjects.map(project => <li key={project.repo}>
-          <div><h4>{project.name}</h4><p><Emphasis>{project.text}</Emphasis></p></div>
-          <External href={`${github}/${project.repo}`}>Repository <ArrowUpRight size={15}/></External>
-        </li>)}
-      </ul>
-    </details>
-  </>;
-}
-
 function SectionHead({ eyebrow, title, children }) {
   return <Reveal className="section-head"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div>{children && <p>{children}</p>}</Reveal>;
 }
 
 function Header({ active }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggle = useRef(null);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
   const [stuck, setStuck] = useState(false);
+  const header = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function outside(event) { if (!header.current.contains(event.target)) setMenuOpen(false); }
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [menuOpen]);
+  const [headerHeight, setHeaderHeight] = useState(76);
+  useEffect(() => {
+    const observer = new ResizeObserver(() => setHeaderHeight(header.current.getBoundingClientRect().height));
+    observer.observe(header.current);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  return <header className={`site-header${stuck ? ' stuck' : ''}`}>
+  return <><header ref={header} className={`site-header${stuck ? ' stuck' : ''}`} onKeyDown={event => { if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); menuToggle.current?.focus(); } }}>
     <div className="wrap header-row">
       <a className="wordmark" href="#top">Harsha Raj Kumar</a>
-      <nav aria-label="Main navigation">
-        {navItems.map(([id, label]) => <a key={id} href={`#${id}`} className={active === id ? 'active' : ''} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
+      <button className="mobile-menu-toggle" ref={menuToggle} aria-label="Toggle sections menu" aria-expanded={menuOpen} aria-controls="section-navigation" onClick={() => setMenuOpen(value => !value)}><Menu size={18} aria-hidden="true"/>Sections</button>
+      <nav id="section-navigation" className={menuOpen ? 'menu-open' : ''} aria-label="Main navigation">
+        {navItems.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)} className={active === id ? 'active' : ''} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
+        <a className="mobile-contact-link" href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
       </nav>
       <a className="button primary sm header-cta" href="#contact">Contact</a>
     </div>
-    <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true"/>
-  </header>;
+  </header><motion.div className="progress" style={{ scaleX: progress, top: headerHeight - 1 }} aria-hidden="true"/></>;
 }
 
 export default function App() {
-  const [selected, setSelected] = useState(null);
   const [active, setActive] = useState('');
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(() => new URLSearchParams(location.search).has('search'));
+  const searchEntries = useMemo(() => buildSearchIndex({ projects, moreProjects, jobs, contributions, toolkit, currentWork }), []);
+  function closeSearch() {
+    setSearchOpen(false);
+    const url = new URL(location.href);
+    if (url.searchParams.has('search')) { url.searchParams.delete('search'); history.replaceState(null, '', url); }
+  }
+  function navigateSearch(entry) {
+    closeSearch();
+    requestAnimationFrame(() => {
+      if (entry.projectId) { setSelectedProject(projects.find(project => project.id === entry.projectId)); return; }
+      const node = document.getElementById(entry.target);
+      if (!node) return;
+      const parent = node.closest('details');
+      if (parent) parent.open = true;
+      if (entry.expand) { const details = node.querySelector('details'); if (details) details.open = true; }
+      node.setAttribute('tabindex', '-1');
+      node.scrollIntoView({ block: 'start', behavior: 'instant' });
+      node.focus({ preventScroll: true });
+    });
+  }
+  useEffect(() => {
+    if (searchOpen) return;
+    const url = new URL(location.href);
+    if (url.searchParams.has('search')) { url.searchParams.delete('search'); history.replaceState(null, '', url); }
+  }, [searchOpen]);
+  useEffect(() => {
+    function shortcut(event) {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k' || event.repeat || event.isComposing) return;
+      if (document.querySelector('dialog[open]:not(.portfolio-search)')) return;
+      event.preventDefault();
+      setSearchOpen(value => !value);
+    }
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, []);
   const reduce = useReducedMotion();
-  const close = useCallback(() => setSelected(null), []);
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined;
     const spy = new IntersectionObserver(entries => {
@@ -367,14 +330,16 @@ export default function App() {
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <Header active={active}/>
+    <ProfileRail onSearch={() => setSearchOpen(true)}/>
     <main id="main">
       <section className="hero wrap" id="top">
         <div className="hero-copy">
           <motion.div className="availability" {...fade(0)}><span/>Available for 2027 new-grad roles</motion.div>
-          <motion.h1 {...fade(0.08)}>Software engineer focused on systems, performance, and correctness.</motion.h1>
-          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar. I write C++, Python, and TypeScript, and I care about <strong>measured performance</strong>: a Kafka pipeline with load-tested latency, a C++ LSM-tree storage engine, and <strong>three merged fixes in PyTorch</strong>. I also work at Vanderbilt’s Amplify GenAI Innovation Center.</motion.p>
+          <motion.h1 {...fade(0.08)}>Software engineer.<br/><span>Building reliable systems.</span></motion.h1>
+          <a className="hero-evidence" href="#open-source"><GitPullRequest size={19} aria-hidden="true"/><span><strong>3 merged PyTorch fixes</strong><small>C++ and Python · regression tests</small></span></a>
+          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar, a Vanderbilt M.S. Computer Science student graduating in April 2027. I build distributed systems and developer tools in <strong>C++, Python, and TypeScript</strong>.</motion.p>
           <motion.div className="hero-actions" {...fade(0.24)}>
-            <a className="button primary" href="#work">See my work <ArrowRight size={16}/></a>
+            <a className="button primary" href="#work">Explore my work</a>
             <a className="button secondary" href={resume} target="_blank" rel="noreferrer"><FileText size={16}/>Résumé</a>
             <a className="text-link" href={`mailto:${email}`}><Mail size={15}/>{email}</a>
           </motion.div>
@@ -384,21 +349,8 @@ export default function App() {
           </motion.ul>
         </div>
         <motion.div className="hero-visual" {...(reduce ? {} : { initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: 0.2, ease } })}>
-          <div className="frame-wrap">
-          <a className="frame" href="#work" aria-label="See Proofdesk in the projects section">
-            <div className="frame-bar"><i/><i/><i/><span>proofdesk — editor</span></div>
-            <img src={asset('screens/proofdesk-editor.webp')} width="1600" height="792" alt="Proofdesk showing collaborative textbook source and its rendered preview" fetchPriority="high"/>
-          </a>
-          <motion.a className="float-badge" href={upstream} target="_blank" rel="noreferrer" animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}>
-            <GitPullRequest size={18}/><span><strong>PyTorch contributor</strong>Three merged fixes</span>
-          </motion.a>
-          </div>
-          <div className="site-links" role="group" aria-label="Profiles and résumé">
-            <a href={github} target="_blank" rel="noreferrer"><GithubIcon/>GitHub</a>
-            <a href={linkedIn} target="_blank" rel="noreferrer"><LinkedinIcon/>LinkedIn</a>
-            <a href="https://medium.com/@simplyharsha" target="_blank" rel="noreferrer"><MediumIcon/>Medium</a>
-            <a className="resume-link" href={resume} target="_blank" rel="noreferrer"><FileText size={16}/>Résumé</a>
-          </div>
+          <HeroBlueprint/>
+
         </motion.div>
       </section>
 
@@ -410,19 +362,19 @@ export default function App() {
       </section>
 
       <section className="section wrap" id="work">
-        <SectionHead eyebrow="Selected work" title="Things I’ve built">Four projects in depth. Scroll across and open one for engineering notes or a hands-on demo.</SectionHead>
-        <Projects onOpen={setSelected} modalOpen={Boolean(selected)}/>
+        <SectionHead eyebrow="The design notebook" title="Built. Tested. Explained.">Open a project for its system design, interactive demo, code, and engineering notes.</SectionHead>
+        <ProjectChapters projects={projects} moreProjects={moreProjects} selected={selectedProject} onSelect={setSelectedProject}/>
       </section>
 
       <section className="section band" id="experience">
         <div className="wrap">
-          <SectionHead eyebrow="Experience" title="Where I’ve worked">Research and engineering roles at Vanderbilt.</SectionHead>
+          <SectionHead eyebrow="Experience" title="Engineering in practice">Research and engineering roles at Vanderbilt.</SectionHead>
           <ol className="timeline">
-            {jobs.map((job, i) => <Reveal as="li" className="job" delay={i * 0.06} key={job.id}>
+            {jobs.map((job, i) => <Reveal as="li" className="job" delay={i * 0.06} key={job.id} id={`job-${job.id}`}>
               <div className="job-date">{job.date}</div>
               <div className="job-main">
                 <h3>{job.org}</h3><p className="job-role">{job.role}</p>
-                <p className="job-text"><Emphasis>{job.text}</Emphasis></p>
+                <details className="job-details"><summary>Engineering work</summary><p className="job-text"><Emphasis>{job.text}</Emphasis></p></details>
                 {job.links.length > 0 && <div className="mini-links">{job.links.map(link => <External key={link.href} href={link.href}>{link.label}</External>)}</div>}
               </div>
             </Reveal>)}
@@ -431,15 +383,15 @@ export default function App() {
       </section>
 
       <section className="section wrap" id="open-source">
-        <SectionHead eyebrow="Open source" title="Contributions upstream">Merged fixes in PyTorch, each with regression tests, plus a storage engine I maintain.</SectionHead>
+        <SectionHead eyebrow="Open source" title="Fixing what happens at the edges">Merged fixes in PyTorch, each with regression tests, plus a storage engine I maintain.</SectionHead>
         <div className="oss-grid">
           {contributions.map((item, i) => <Reveal key={item.href} delay={i * 0.07}>
-            <article className="oss">
+            <article className="oss" id={`contribution-${i}`}>
               <small>{item.tag}</small><h3>{item.title}</h3>
               <p><Emphasis>{item.impact}</Emphasis></p>
               <div className="mini-links oss-links"><External href={item.href}>View PR</External>{item.commit && <External href={item.commit}>Landed commit</External>}</div>
               <details className="oss-breakdown">
-                <summary>Read the breakdown</summary>
+                <summary>Issue, fix & verification</summary>
                 <dl>
                   <dt>Issue</dt><dd>{item.issue}</dd>
                   <dt>Example</dt><dd>{item.example}<pre><code>{item.code}</code></pre></dd>
@@ -456,7 +408,7 @@ export default function App() {
       <section className="section band" id="writing">
         <div className="wrap split">
           <div>
-            <SectionHead eyebrow="Writing" title="How systems get built">My take on how engineering teams <strong>build and scale their systems</strong>.</SectionHead>
+            <SectionHead eyebrow="Writing" title="Notes on how systems work">My take on how engineering teams <strong>build and scale their systems</strong>.</SectionHead>
             <Reveal><ul className="writing-list">{posts.map(([slug, title]) => <li key={slug}><a className="writing-post" href={asset(`writing/${slug}/index.html`)}><span>{title}</span><ArrowRight size={16} aria-hidden="true"/></a></li>)}</ul>
               <External className="text-link spaced" href="https://medium.com/@simplyharsha">More writing on Medium</External></Reveal>
           </div>
@@ -495,17 +447,20 @@ export default function App() {
         </div>
       </section>
 
-      <section className="contact wrap" id="contact">
-        <Reveal className="contact-card">
-          <div><h2>Let’s talk.</h2><p>Seeking 2027 software engineering opportunities. Nashville, TN · open to relocation.</p></div>
-          <div className="contact-actions">
-            <a className="button light" href={`mailto:${email}`}><Mail size={16}/>{email}</a>
-            <div className="contact-links"><External href={github}>GitHub</External><External href={linkedIn}>LinkedIn</External><External href="https://medium.com/@simplyharsha">Medium</External><a href={resume} target="_blank" rel="noreferrer">Résumé<ArrowUpRight size={15}/></a></div>
-          </div>
+      <section className="section wrap currently-section" id="currently" aria-labelledby="currently-title">
+        <div className="currently-heading"><div><p className="eyebrow">Currently</p><h2 id="currently-title">What I’m working on</h2></div><p>Personal projects, research, and the software I continue to maintain.</p></div>
+        <div className="currently-grid">{currentWork.map(item => <article key={item.id} id={`current-${item.id}`}><span className="notebook-label">{item.category}</span><h3>{item.title}</h3>{item.status && <p className="current-status">{item.status}</p>}<p>{item.text}</p>{item.details && <details className="current-study-details"><summary>Research plan & current status</summary><ul>{item.details.map(detail => <li key={detail}>{detail}</li>)}</ul></details>}<div className="currently-links">{item.links.map(link => link.projectId ? <button key={link.label} onClick={() => setSelectedProject(projects.find(project => project.id === link.projectId))}>{link.label}</button> : <a key={link.label} href={link.href}>{link.label}</a>)}</div></article>)}</div>
+        <div className="research-feedback"><div><h3>Have ideas or feedback?</h3><p>I’d love to hear your suggestions, relevant papers, or thoughts on the experiments.</p></div><a href={feedbackUrl} target="_blank" rel="noreferrer" aria-label="Share feedback — open a prefilled Gmail draft in a new tab">Share feedback <span className="feedback-destination">Opens a prefilled Gmail draft</span></a></div>
+      </section>
+
+      <section className="contact wrap" id="contact" aria-labelledby="contact-title">
+        <Reveal className="contact-invitation">
+          <div className="contact-message"><p className="eyebrow">The next chapter</p><h2 id="contact-title">Let’s build<br/>something that lasts.</h2><p>I’m looking for a team where I can build useful software, work through hard problems, and keep learning.</p><div className="contact-availability"><span>2027 software engineering roles</span><span>Nashville, TN · open to relocation</span></div></div>
+          <div className="contact-connect"><span className="notebook-label">Start a conversation</span><a className="contact-email" href={`mailto:${email}`}>{email}</a><div className="contact-buttons"><a className="button primary" href={`mailto:${email}`}><Mail size={18}/>Email me</a><a className="button secondary" href={resume} target="_blank" rel="noreferrer"><FileText size={18}/>View résumé</a></div><a className="contact-linkedin" href={linkedIn} target="_blank" rel="noreferrer">Connect on LinkedIn</a></div>
         </Reveal>
       </section>
     </main>
+    {searchOpen && <Suspense fallback={null}><SearchDialog entries={searchEntries} onClose={closeSearch} onNavigate={navigateSearch}/></Suspense>}
     <footer className="foot wrap"><span>© {new Date().getFullYear()} Harsha Raj Kumar</span><a href="#top">Back to top ↑</a></footer>
-    <AnimatePresence>{selected && <CaseStudy project={selected} onClose={close}/>}</AnimatePresence>
   </>;
 }

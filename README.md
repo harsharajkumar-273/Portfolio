@@ -6,18 +6,27 @@ Live site: https://hashadev.duckdns.org/
 
 ## What's on the page
 
-- **Hero** with a Proofdesk screenshot and links to GitHub, LinkedIn, Medium, and the résumé.
-- **Highlights** drawn from measured results (PulseStream local run, merged PyTorch fixes).
-- **Selected projects** in one horizontally scrolling row, with pause/resume controls and pauses on hover or keyboard focus. Reduced-motion preferences disable automatic scrolling. Featured projects open engineering notes and, where available, a hands-on demo:
-  - PulseStream: browser-state model of an ingestion pipeline (clearly labeled as a model).
-  - Proofdesk: small XML authoring preview.
-  - CodeGraph: real impact traversal over a hand-authored sample graph (vendored core under `src/demos/codegraph/`, MIT licensed).
-  - CACR: evidence-consistency engineering notes and evaluation limits.
-- **More projects** expands to compact links for LSM-Tree, Releasegate, and Satya.
-- **Open source** includes PR links and expandable issue, example, fix, and verification breakdowns for three landed PyTorch fixes and the LSM-Tree range-scan PR.
-- **Experience**, **open source**, **writing**, **education and toolkit**, and a contact block.
+A light architecture notebook focused on software engineering, system behavior, and evidence.
 
-No Kafka broker, PostgreSQL service, or collaborative Proofdesk backend runs inside the demos. Local benchmark results are not presented as production capacity.
+- **Portfolio search** opens from the sidebar or with Cmd+K / Ctrl+K. It ranks project titles and technologies, searches experience and contributions, and includes the full text of all writing pages. Featured project results open their project window; other results reveal the matching section or open the article. Writing search content is derived automatically by the Vite plugin, with no search service or runtime API calls.
+- **Persistent profile links** keep GitHub, LinkedIn, Medium, and the résumé available in a desktop sidebar and a mobile bottom dock, including on standalone writing pages. Contact links use `harsharajkumar273@gmail.com`.
+- **Currently** sits directly before contact and features the small-model voting/bug-localization study and the AI-generated transfer-code failure study, followed by Proofdesk maintenance and a short invitation to share research feedback. Employer project details are excluded from this section and the experience/search descriptions. Research plans expand on demand, and status text distinguishes harness validation from model results. Its entries are searchable and link to the corresponding project or role. Edit `currentWork` in `src/App.jsx` when the focus changes.
+- **Viewport-wide reading progress** follows the measured header height independently of sidebar spacing. The contact section highlights availability, email, résumé, and LinkedIn.
+- **Mobile navigation** uses a compact Sections menu with Escape dismissal, preserving screen space above the persistent profile dock.
+- **Hero** foregrounds Harsha’s software engineering focus and three merged PyTorch fixes, and introduces Harsha and illustrates PulseStream's broker-acknowledgement and durable-write boundaries.
+- **Four compact project cards**, ordered PulseStream, CACR, CodeGraph, and Proofdesk, use distinct architecture sketches: a queue pipeline, an evidence-revalidation loop, a dependency fan-out, and split browser/server rendering. One System design & demo button opens each project; separately labeled external links open its app, explorer, documentation, or source. Desktop shows a grid; phones use a swipeable row with Previous/Next controls.
+- **Project windows** open with an Overview of contribution, tradeoff, verification, and limits. Overview, Architecture, Try it, and Code tabs stay visible while scrolling. Component and trace explanations share one panel. Full app screenshots are expandable inside Overview. Existing demo state survives tab switches; Escape restores focus to the originating card.
+- **Demos** include the existing browser-state ingestion model, XML preview, and real vendored CodeGraph traversal. CACR adds explicitly illustrative evidence scenarios, including newly relevant chunks and updates during generation.
+- **Selected source excerpts** for PulseStream and CodeGraph include recorded commit hashes, paths, and line links. They were verified against local Git objects; excerpt text is bundled, so no runtime GitHub requests are needed. CACR and Proofdesk retain repository links because implementation excerpts could not be verified during this revision.
+- **More work**, **experience**, **upstream contributions**, **writing**, **education**, and **contact** follow the same notebook style. Existing evidence and qualifications remain intact.
+
+Architecture data lives in `src/notebook/systems.js`. Excerpts and their provenance live in `src/notebook/excerpts.json`; update them only from an exact repository commit and preserve license notices. Walkthroughs and demos load lazily. Styles load through a native HTML stylesheet entry (`src/styles.css`) so returning from standalone writing pages restores the complete palette and gallery layout. The CodeGraph browser engine is vendored under `src/demos/codegraph/` with its MIT license.
+
+No Kafka broker, database, collaborative backend, or RAG service runs inside the portfolio. Diagrams and traces are simplified explanations of separate projects. Local benchmarks are not production capacity claims.
+
+## Verification
+
+Run the production build, then check desktop and phone layouts. Confirm mobile gallery controls, node selection, trace boundaries, arrow-key tab navigation, persistent project tabs, demo state preservation, Escape/focus restoration, screenshot expansion, and source links. Navigate to a writing page and back without refreshing to check stylesheet restoration. Check that the page has no horizontal overflow; long source lines scroll within their code blocks. Reduced-motion preferences disable entrance and count-up animations.
 
 ## Development
 
@@ -29,7 +38,7 @@ npm run preview   # serve the build on :4173
 npm run lint
 ```
 
-Source lives in `src/App.jsx` (content and components) and `src/index.css` (styles). Static assets, writing pages, and PDFs are in `public/`.
+Page content lives in `src/App.jsx`; shared styles are in `src/index.css`, with notebook components and styles under `src/notebook/`. Static assets, writing pages, and PDFs are in `public/`.
 
 ## Deployment
 

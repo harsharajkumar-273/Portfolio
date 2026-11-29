@@ -1,0 +1,46 @@
+{
+  "pulse": [
+    {
+      "title": "Publish before acknowledging",
+      "explanation": "Await broker publication before proceeding toward the HTTP 202 response. Events are keyed by device ID.",
+      "path": "src/routes/event.ts",
+      "commit": "7e1c317bb845308a9af9ea45bb2905e20a702adf",
+      "start": 34,
+      "end": 42,
+      "code": "      await producer.send({\n        topic: KAFKA_TOPIC,\n        messages: [\n          {\n            key: eventData.deviceId,\n            value: JSON.stringify(payload),\n          },\n        ],\n      });",
+      "url": "https://github.com/harsharajkumar-273/PulseStream/blob/7e1c317bb845308a9af9ea45bb2905e20a702adf/src/routes/event.ts#L34-L42"
+    },
+    {
+      "title": "A failed transaction must remain retryable",
+      "explanation": "A database failure rolls back the batch and rethrows. Offset resolution and dead-letter side effects happen only after the transaction succeeds.",
+      "path": "src/consumer.ts",
+      "commit": "7e1c317bb845308a9af9ea45bb2905e20a702adf",
+      "start": 146,
+      "end": 160,
+      "code": "          // Commit database transaction\n          await pgClient.query('COMMIT');\n          timer();\n        } catch (transactionError) {\n          // Rollback the entire transaction on DB failures (e.g. database network error)\n          await pgClient.query('ROLLBACK');\n          console.error('\u274c Transaction rolled back due to error:', transactionError);\n\n          // Nothing in `outcomes` gets acted on: no offsets resolved and no DLQ\n          // sends, so KafkaJS will redeliver this whole batch from the last\n          // committed offset once retries reconnect.\n          throw transactionError;\n        } finally {\n          pgClient.release();\n        }",
+      "url": "https://github.com/harsharajkumar-273/PulseStream/blob/7e1c317bb845308a9af9ea45bb2905e20a702adf/src/consumer.ts#L146-L160"
+    }
+  ],
+  "codegraph": [
+    {
+      "title": "Walk incoming dependencies",
+      "explanation": "Reverse traversal finds callers of the changed symbol. Confidence filtering and path depth control which dependencies are followed.",
+      "path": "packages/analysis/src/blast.ts",
+      "commit": "88469cd7c6d4b1c7439cc444e479c9e95e068a30",
+      "start": 66,
+      "end": 80,
+      "code": "  while (queue.length) {\n    const id = queue.shift()!;\n    const cur = state.get(id)!;\n    if (cur.depth >= maxDepth) continue;\n    for (const e of graph.incoming(id, REVERSE_KINDS)) {\n      if (!atLeast(e.confidence, min)) continue;\n      const conf = weakest(cur.conf, e.confidence);\n      const depth = cur.depth + 1;\n      if (better(conf, depth, state.get(e.from))) {\n        if (seeds.has(e.from)) continue;\n        state.set(e.from, { conf, depth, via: id });\n        queue.push(e.from);\n      }\n    }\n  }",
+      "url": "https://github.com/harsharajkumar-273/CodeGraph/blob/88469cd7c6d4b1c7439cc444e479c9e95e068a30/packages/analysis/src/blast.ts#L66-L80"
+    },
+    {
+      "title": "Keep the strongest evidence",
+      "explanation": "Duplicate typed edges retain their strongest confidence instead of adding a second dependency.",
+      "path": "packages/core/src/graph.ts",
+      "commit": "88469cd7c6d4b1c7439cc444e479c9e95e068a30",
+      "start": 39,
+      "end": 53,
+      "code": "  }\n\n  /** Adds an edge; duplicates (same from/to/kind) keep the strongest confidence. */\n  addEdge(edge: GraphEdge): void {\n    if (edge.from === edge.to && edge.kind !== 'flows') return;\n    const key = `${edge.from}|${edge.to}|${edge.kind}`;\n    const existing = this.edgeMap.get(key);\n    if (existing) {\n      if (CONFIDENCE_RANK[edge.confidence] > CONFIDENCE_RANK[existing.confidence]) existing.confidence = edge.confidence;\n      return;\n    }\n    const e = { ...edge };\n    this.edgeMap.set(key, e);\n    push(this.outIdx, e.from, e);\n    push(this.inIdx, e.to, e);",
+      "url": "https://github.com/harsharajkumar-273/CodeGraph/blob/88469cd7c6d4b1c7439cc444e479c9e95e068a30/packages/core/src/graph.ts#L39-L53"
+    }
+  ]
+}
