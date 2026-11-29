@@ -438,3 +438,6 @@ body { background: var(--bg); }
 .overview-resources a:hover { background: var(--accent-soft); border-color: var(--accent); }
 .private-repository { display: inline-block; margin-top: 4px; font-size: 13px; color: var(--muted); }
 @media (max-width: 1350px) { .wordmark::after { display: none; } }
+.load-recovery { width: min(560px, calc(100% - 40px)); margin: 15vh auto; }
+.load-recovery h1 { font-size: 32px; line-height: 1.2; }
+.load-recovery p { margin-block: 18px 24px; font-size: 16px; line-height: 1.8; }

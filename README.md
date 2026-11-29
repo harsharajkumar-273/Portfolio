@@ -26,6 +26,8 @@ No Kafka broker, database, collaborative backend, or RAG service runs inside the
 
 ## Verification
 
+Run `node --test src/search/search.test.js src/assetRecovery.test.js` for search-ranking and stale-asset recovery regressions; deployment runs these checks before the build. An old tab referencing a replaced lazy-loaded asset refreshes once to the latest page, preserving the current route. Persistent failures show a reload action instead of a blank screen.
+
 Run the production build, then check desktop and phone layouts. Confirm mobile gallery controls, node selection, trace boundaries, arrow-key tab navigation, persistent project tabs, demo state preservation, Escape/focus restoration, screenshot expansion, and source links. Navigate to a writing page and back without refreshing to check stylesheet restoration. Check that the page has no horizontal overflow; long source lines scroll within their code blocks. Reduced-motion preferences disable entrance and count-up animations.
 
 ## Development
