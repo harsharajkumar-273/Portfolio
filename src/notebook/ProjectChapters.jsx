@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { architectures } from './systems';
 import { projectSummaries } from './projectSummaries';
 import ProjectPreview from './ProjectPreview';
@@ -28,7 +28,7 @@ function ProjectCard({ project, onOpen }) {
   const summary = projectSummaries[project.id];
   return <article className="system-card" id={`project-${project.id}`}>
     <div className={`system-card-visual visual-${project.id}`} role="img" aria-label={`${project.name}: ${summary.diagramLabel}`}><ProjectPreview id={project.id}/></div>
-    <div className="system-card-body"><span className="notebook-label">{summary.category}</span><h3>{project.name}</h3><p>{project.intro}</p><p className="card-technologies">{project.stack.slice(0, 3).join(' · ')}</p><div className="system-card-metric"><strong>{project.result}</strong><span>{project.unit}</span></div><div className="system-card-actions"><button className="button primary sm" onClick={() => onOpen(project)}>System design & demo</button><div className="system-card-links"><a href={project.primary.href} target="_blank" rel="noreferrer" aria-label={`${project.name}: ${project.primary.label}`}>{summary.destinationLabel}</a><a href={`https://github.com/harsharajkumar-273/${project.repo}`} target="_blank" rel="noreferrer" aria-label={`${project.name} source code`}>Source code</a></div></div></div>
+    <div className="system-card-body"><span className="notebook-label">{summary.category}</span><h3><a className="project-title-link" href={project.primary.href} target="_blank" rel="noreferrer">{project.name}<ArrowUpRight size={19} aria-hidden="true"/></a></h3><div className="system-card-links" aria-label={`${project.name} links`}><a href={project.primary.href} target="_blank" rel="noreferrer" aria-label={`${project.name}: ${project.primary.label}`}>{summary.destinationLabel}<ArrowUpRight size={15} aria-hidden="true"/></a><a href={`https://github.com/harsharajkumar-273/${project.repo}`} target="_blank" rel="noreferrer" aria-label={`${project.name} source code`}>GitHub<ArrowUpRight size={15} aria-hidden="true"/></a></div><p>{project.intro}</p><p className="card-technologies">{project.stack.slice(0, 3).join(' · ')}</p><div className="system-card-metric"><strong>{project.result}</strong><span>{project.unit}</span></div><div className="system-card-actions"><button className="button primary sm" onClick={() => onOpen(project)}>System design & demo</button></div></div>
   </article>;
 }
 
