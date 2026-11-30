@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Facebook scaled Memcache, and what its leases, invalidation pipeline, and regional replicas mean for a user reading after a write.">
+  <title>How Facebook Scaled Memcache | Harsha Raj Kumar</title>
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <style>
+    body{margin:0;background:#fafbf8;color:#192e27;font:17px/1.7 system-ui,sans-serif}
+    main{max-width:690px;margin:auto;padding:36px 22px 60px}
+    h1,h2,h3{line-height:1.18;letter-spacing:-.035em}
+    h1{font-size:clamp(34px,6vw,55px);margin:.35em 0 .5em}
+    h2{font-size:25px;margin-top:1.65em}
+    h3{font-size:19px;margin:1.35em 0 .35em}
+    h3+p{margin-top:0}
+    a{color:#245b45;text-underline-offset:3px}
+    .category{color:#245b45;font-weight:650;font-size:14px;margin:34px 0 0}
+    .byline{color:#56665e;font-size:15px;margin-bottom:24px}
+    pre{overflow:auto;padding:15px 17px;background:#edf1e7;border:1px solid #dce3db;border-radius:6px;font-size:14px;line-height:1.6}
+    table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid #dce3db}
+    .packet-diagram{margin:22px 0 30px}
+    .packet-diagram pre{margin-bottom:8px}
+    .packet-diagram figcaption{font-size:14px;color:#56665e}
+    :focus-visible{outline:3px solid #b66e2d;outline-offset:4px}
+  </style>
+  <link rel="stylesheet" href="../notebook.css">
+  <link rel="stylesheet" href="../../profile-rail.css">
+  <script src="../../profile-search.js" defer></script>
+</head>
+<body>
+<nav class="profile-rail" aria-label="Quick links"><a href="../../?search" data-portfolio-search aria-label="Search portfolio"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>Search</span></a><a href="https://github.com/harsharajkumar-273" target="_blank" rel="noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span></a><a href="https://www.linkedin.com/in/harsharajkumar273/" target="_blank" rel="noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg><span>LinkedIn</span></a><a href="https://medium.com/@simplyharsha" target="_blank" rel="noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg><span>Medium</span></a><a href="../../Harsha-Raj-Kumar-Resume.pdf" target="_blank" rel="noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span>Résumé</span></a></nav>
+<main>
+  <a href="../../#writing">← Back to Writing</a>
+  <article>
+    <p class="category">Facebook Engineering · My explanation</p>
+    <h1>How Facebook Scaled Memcache</h1>
+    <p><em>Getting many pieces of a page quickly, and keeping the database from taking every read</em></p>
+    <p class="byline">Written by Harsha Raj Kumar</p>
+
+    <p>Opening a social media page looks like one action. Behind it, the application may need a profile, posts, comments, and information about who liked them. Those pieces are connected, and fetching them one after another can make a page slow.</p>
+    <p>This article follows the architecture described in Facebook’s NSDI 2013 paper. It is a historical design, and the later COVID discussion uses a separate 2020 source.</p>
+    <p>That’s the problem I wanted to explore in Facebook’s Memcache paper. Once a page needs many keys, adding a cache brings its own questions. How do clients fetch those keys efficiently? What happens when lots of requests miss together? And how does the cache catch up when the database changes?</p>
+
+    <h2>What Memcache does in this design</h2>
+    <p>Memcached stores key-value entries in memory so applications can avoid repeatedly fetching or computing the same data. Facebook built a distributed cache infrastructure around it, with MySQL holding authoritative data. A cache miss sends the application down the more expensive path to retrieve the value.</p>
+    <pre><code>Read → cache lookup
+         ├─ hit  → use the cached value
+         └─ miss → read the database → fill the cache → return</code></pre>
+    <p>The paper describes a common cache interface used by many application teams. That makes it useful beyond one feature, while the deployment can still use separate pools and replication choices for different workloads.</p>
+
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Request batching, transport, and leases — original paper, section 3</a></p>
+
+    <h2>One page can need many keys</h2>
+    <p>The client groups independent lookups into batches and fetches them in parallel. Some lookups depend on earlier results, so the client can only batch the work that is ready. This reduces serial round trips even when the keys live on different cache servers.</p>
+    <p>Fetching in parallel also creates a network problem. Many servers can send responses toward one client at the same time. Facebook used a client sliding window to limit outstanding requests and control that incast traffic. This window regulates requests in flight. Eviction decides which cached entries leave memory.</p>
+
+    <h2>Why cache reads used UDP</h2>
+    <p>In this architecture, get requests used UDP to reduce connection overhead and latency. Clients treated missing or out-of-order responses as cache misses. The described UDP implementation had no recovery mechanism for those responses, and clients skipped the cache fill after that fallback to avoid adding load. Sets and deletes used TCP through mcrouter, which shared connections.</p>
+
+    <h2>When a miss races with an update</h2>
+    <p>A cache can refill with old data even after an update invalidates the previous entry.</p>
+    <pre><code>Reader A misses and fetches the old database value.
+Writer B commits a change and invalidates the cache key.
+Reader A tries to put its old value into the cache.</code></pre>
+    <p>Facebook introduced leases for refills. A miss can give a client a token that it presents when setting the value. Invalidation can revoke that token, allowing the cache to reject an older refill. Limiting lease issuance also reduces how many clients simultaneously fetch a missing key from the database.</p>
+
+    <h2>What happens when a cache server fails?</h2>
+    <p>Its requests can suddenly become database reads. Facebook used a small fallback pool called Gutter to absorb some of this traffic. A value fetched through that path can temporarily serve subsequent requests for the failed server’s keys, reducing pressure on the database while the failure is handled.</p>
+
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Gutter and failure handling — original paper, section 3</a></p>
+
+    <h2>Sharding and replication address different pressures</h2>
+    <p>Sharding distributes keys across cache servers. Replication can spread read demand across copies. Facebook also divided frontend capacity into clusters and used regional pools for selected data. Keeping copies near each cluster trades memory for lower network cost and latency. Sharing a regional pool can save memory at the cost of crossing cluster boundaries.</p>
+    <p>This means related page data can still come from multiple machines. Batching, placement, and replication work together to make those fetches practical.</p>
+
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Clusters and regional pools — original paper, section 4</a></p>
+
+    <h2>How invalidations follow database writes</h2>
+    <p>After an authoritative update commits, the affected cached values need to be invalidated. Facebook’s mcsqueal daemons inspected committed database statements carrying invalidation information and propagated cache deletes to frontend clusters. Batching reduced packet overhead, and the committed logs allowed invalidations to be replayed.</p>
+    <p>The application also sent invalidations to its local cluster to reduce the time stale data remained there. Across regions, database replication lag creates another freshness problem. That part needs to be considered alongside local invalidation when evaluating what a user sees after an update.</p>
+
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Commit-driven invalidations — original paper, section 4</a></p>
+
+    <h2>Why deleting a cached value can be safer than updating it</h2>
+    <p>Consider two writers. A commits value 1, then B commits value 2. If their cache updates arrive in reverse order, the cache can end up holding value 1. Invalidating the key makes both writers ask the cache to discard its copy. A later reader fetches the authoritative value. The stale-refill race described earlier still needs protection, which is why leases matter alongside invalidation.</p>
+    <p>These mechanisms protect different boundaries. Database commit establishes authoritative state. Invalidation discards a cached copy. A lease lets the cache decide whether a particular refill is still eligible. Treating those as separate steps makes it easier to identify what happens when one is delayed.</p>
+
+    <h2>Why replication lag complicates invalidation</h2>
+    <p>The paper describes a primary database region and regions with read-only database replicas. Local invalidation cannot make an asynchronous replica catch up. Sections 4 and 5 describe how the invalidation stream follows committed database work, and how remote markers help direct reads during replication lag.</p>
+    <pre><code>Primary database: value 2 committed
+Replica database: still has value 1
+
+If the replica cache is invalidated too early:
+  cache miss → read local replica → refill with value 1</code></pre>
+    <p>The problem is the order in which a region sees the write and the invalidation. If the invalidation is processed before the database change is available locally, the cache can refill with the older value. A fresh cache miss tells us the cache has no answer. It says little about whether the selected database replica has the latest answer.</p>
+
+    <h3>What a remote marker means</h3>
+    <p>For a write originating in a replica region, Facebook described setting a local remote marker, writing at the primary, and deleting the local cached value. On a later miss, that marker directs the reader to the primary. When the write reaches the local database replica, its invalidation stream removes the cached key and the marker. The paper explicitly describes limitations under concurrent updates and marker eviction. This is a mechanism for reducing stale reads within a system offering best-effort eventual consistency.</p>
+    <p>This creates another failure case to examine. A marker is a piece of coordination state. If it disappears early, a reader may select a replica that is still behind. I’d want the consistency discussion to cover the marker’s lifecycle along with the cached value’s lifecycle.</p>
+
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Regional replication and remote markers — original paper, section 5</a></p>
+
+    <h2>A cold cache is another database-load event</h2>
+    <p>Section 4.3 describes warming a cold cluster from an existing warm cluster, with a short hold-off on adds after invalidation to reduce stale refills. The paper acknowledges that unusually delayed invalidations can still create inconsistencies.</p>
+    <p>Imagine moving traffic to an empty cache. Requests that previously hit memory now go to the backend, so a deployment or recovery can create the same database pressure as a cache failure. Copying from a warm cache reduces that load, but also introduces another possible source of old values.</p>
+    <pre><code>Cold cluster receives an update and invalidates key k.
+Warm cluster still holds the older value for k.
+A cold-cluster miss fetches that older value from the warm cluster.</code></pre>
+    <p>A hold-off period helps if the invalidation delay is shorter than that period. It is a timing assumption that should be visible in the design. When the attempted add is rejected during the hold-off, the client fetches from the database. The remaining question is how often invalidations exceed the expected delay.</p>
+
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Cold-cluster warmup — original paper, section 4</a></p>
+
+    <h2>Eviction, request windows, and spare capacity</h2>
+    <p>These solve different resource problems. The request window limits simultaneous network work. Eviction frees cache memory. Gutter supplies a temporary fallback during failures. Adding capacity in one place doesn’t necessarily relieve pressure in another.</p>
+    <p>The paper’s memory discussion includes LRU eviction within slab classes and an adaptive slab allocator. A memory pool can have room allocated to one object size while another size class experiences eviction pressure. That is a reason to inspect allocation as well as total memory usage.</p>
+
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Memory allocation and eviction — original paper, section 6</a></p>
+
+    <h2>Questions to carry into an implementation review</h2>
+    <ul>
+      <li><strong>Freshness.</strong> After an acknowledged write, which source will the writer’s next read use? What prevents an earlier refill from restoring old data?</li>
+      <li><strong>Concurrency.</strong> When many clients miss on the same key, who is allowed to refill? What do the other callers do while they wait?</li>
+      <li><strong>Failure.</strong> How much fallback capacity is available, and what happens when it fills? Does retrying increase pressure on the same failing component?</li>
+      <li><strong>Recovery.</strong> Can invalidations be replayed, and how much backend capacity is needed to warm a replacement cluster?</li>
+    </ul>
+    <p>Useful measurements would include page-level fetch latency, backend reads caused by misses, lease contention, fallback hit rate, and invalidation delay. A high aggregate cache hit rate can hide a small family of expensive misses or a hot key that dominates user-visible latency.</p>
+
+    <h2>My understanding and tradeoffs</h2>
+    <p>While learning system design, I spent a lot of time thinking about scaling databases. This paper made me ask what happens when the cache itself gets large. A page can avoid expensive database work and still be slow because it needs too many network round trips, its cache servers are overloaded, or its refills race with updates.</p>
+    <h3>The question that took me back to COVID</h3>
+    <p>During COVID, I sometimes spent close to half a day on social media. I remember how quickly things loaded and started wondering how that worked for millions of people doing the same thing. How much of the experience depended on caching? How did the system decide what to keep and when to discard it?</p>
+    <p>The paper answers part of that question. It describes invalidation after database commits and least-recently-used (LRU) eviction within slab classes. Invalidation handles a cached value that may be outdated. Eviction makes room in memory. They can both cause a later miss, but they happen for different reasons.</p>
+    <p>The 2013 design can’t explain the exact cache policies used during the pandemic. Facebook’s March 2020 update says its teams were monitoring demand, improving efficiency, and adding capacity. That gives me a better answer than assuming the existing system handled the surge without intervention. <a href="https://about.fb.com/news/2020/03/keeping-our-apps-stable-during-covid-19/">Facebook’s COVID-19 reliability update</a></p>
+    <h3>Was all of it stored on my phone?</h3>
+    <p>I also wondered why the experience could be fast without the app taking up an enormous amount of phone storage. A phone can retain a limited set of recent responses and media while fetching more as I scroll. Server-side caches and media delivery caches can help those fetches. Looking at the storage on my phone alone doesn’t tell me how much caching happened elsewhere, or establish the particular policy Instagram used.</p>
+    <h3>What happens when I travel to another region?</h3>
+    <p>If I update a profile, fly somewhere else, and open the app, I’d expect to see my update. A long flight usually gives replication time to catch up. A sharper test is an immediate region switch after the write is acknowledged. What ensures the next read includes that write if the local database replica is still behind? The remote-marker mechanism shows one way the paper reduces stale reads by directing some misses to the primary region. That can add network latency. Eventual consistency leaves me with a practical question about how long I might wait and what the interface shows during that wait.</p>
+    <p>The paper describes regional replication and routing mechanisms. It doesn’t establish where my particular phone request would be served after a flight. That’s a question I’d carry into a discussion of the full request-routing architecture.</p>
+    <h3>What I learned about UDP—and what I still can’t infer</h3>
+    <p>I thought about being on a hill with a weak connection and watching Instagram photos appear in a different order. Independent image requests can finish at different times because of size, scheduling, or connection conditions. That visible order alone doesn’t reveal whether the app used TCP or a protocol built over UDP.</p>
+    <p>The UDP choice in this paper concerns communication between web servers and Memcache inside Facebook’s infrastructure. It helped me understand why connection overhead matters, but it doesn’t explain the transport used to deliver photos to my phone. To answer that, I’d need evidence about the media delivery path.</p>
+
+    <p>The mechanisms and historical behavior described here refer to the NSDI 2013 paper. The review questions and illustrative failure timelines are explanations built from that design. The original paper also covers single-server optimizations and workload measurements in more detail.</p>
+    <p><a href="https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170.pdf">Scaling Memcache at Facebook — original NSDI 2013 paper</a></p>
+    <p><a href="https://engineering.fb.com/2013/04/15/core-infra/scaling-memcache-at-facebook/">Facebook Engineering’s introduction</a></p>
+  </article>
+</main>
+</body>
+</html>
