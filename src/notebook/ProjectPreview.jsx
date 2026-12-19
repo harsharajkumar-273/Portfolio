@@ -14,6 +14,15 @@ export default function ProjectPreview({ id }) {
       <text className="preview-caption" x="186" y="135">commit → PostgreSQL</text>
       <circle className="preview-event" cx="89" cy="72" r="4"/><circle className="preview-event" cx="198" cy="72" r="4"/>
     </>}
+    {id === 'lsm' && <>
+      <path className="preview-wire" d="M62 40H92M62 40V100H92M152 40H183M152 100H183M240 55V85"/>
+      <Box x={8} y={25} width={54} label="Put"/>
+      <Box x={92} y={25} width={60} label="WAL"/>
+      <Box x={92} y={85} width={60} label="Skip list" active/>
+      <Box x={183} y={25} width={110} label="L0 SSTables"/>
+      <Box x={183} y={85} width={110} label="L1 SSTables"/>
+      <text className="preview-caption" x="150" y="140">flush, then leveled compaction</text>
+    </>}
     {id === 'cacr' && <>
       <Box x={12} y={24} width={80} label="Evidence"/>
       <path className="preview-wire" d="M92 39H129M171 39H205M246 54V112H51V54"/>

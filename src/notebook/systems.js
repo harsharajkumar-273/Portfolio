@@ -4,6 +4,29 @@ const node = (id, label, technology, x, y, role, io, decision) => ({ id, label, 
 const step = (node, title, text, from = null) => ({ node, title, text, from });
 
 export const architectures = {
+  lsm: {
+    subject: 'Say “written” only when it is.',
+    question: 'What does a storage engine have to do before put() can promise that a write survives a crash?',
+    boundary: 'Write and read paths · simplified architecture',
+    nodes: [
+      node('wal', 'Write-ahead log', 'io_uring · O_DIRECT', 0, 0, 'Append each record to the log before it becomes visible.', 'put(key, value) → log record', 'A mutex assigns file offsets at submission, so log order matches write order even when completions arrive out of order.'),
+      node('memtable', 'MemTable', 'Lock-free skip list', 1, 0, 'Hold recent writes in sorted order in memory.', 'Logged records → sorted in-memory entries', 'Readers check the MemTable first, so the newest value or tombstone wins.'),
+      node('sstable', 'SSTables', 'Immutable files + Bloom filters', 2, 0, 'Store flushed MemTables as sorted, immutable files.', 'Full MemTable → on-disk table', 'Bloom filters let point reads skip tables that cannot hold the key.'),
+      node('compaction', 'Leveled compaction', 'Background merge', 3, 0, 'Merge overlapping tables into the next level and drop shadowed entries.', 'Overlapping tables → merged level', 'Compaction trades background I/O for fewer tables per read.'),
+      node('ack', 'Acknowledge', 'Async or Durable', 0, 1, 'Return from put() at the promise the caller chose.', 'Submitted or fdatasync-complete → put() returns', 'Async returns on submission; Durable waits for fdatasync, with group commit across writers.'),
+      node('scan', 'Range scan', 'Min-heap merge', 2, 1, 'Merge MemTable and SSTable cursors into one sorted stream.', 'Start key, end key, limit → live keys', 'Order by key and source age so newer values and tombstones shadow older entries.'),
+    ],
+    edges: [['wal', 'memtable'], ['memtable', 'sstable'], ['sstable', 'compaction'], ['wal', 'ack'], ['sstable', 'scan']],
+    steps: [
+      step('wal', 'Log the write', 'The record is submitted to the write-ahead log through io_uring.'),
+      step('ack', 'Choose the promise', 'Async returns now; Durable returns once fdatasync completes, batching concurrent writers into one sync.', 'wal'),
+      step('memtable', 'Make it readable', 'The record enters the sorted skip list, where reads see it immediately.', 'wal'),
+      step('sstable', 'Flush to disk', 'A full MemTable is written out as an immutable SSTable with a Bloom filter.', 'memtable'),
+      step('compaction', 'Merge in the background', 'Leveled compaction merges overlapping tables and drops values that newer entries shadow.', 'sstable'),
+      step('scan', 'Read a range', 'A range scan merges every layer’s cursor, returning each live key once.', 'sstable'),
+    ],
+    reading: 'A fixed example of how a range scan resolves layers. The engine itself runs on Linux, not in this page.',
+  },
   pulse: {
     subject: 'Acknowledge quickly. Persist deliberately.',
     question: 'When can an ingestion API say “accepted”, and what still has to happen before that event is durable?',
