@@ -28,70 +28,82 @@ const feedbackComposeUrl = `https://mail.google.com/mail/?${feedbackDraft}`;
 const feedbackUrl = `https://accounts.google.com/AccountChooser/signinchooser?${new URLSearchParams({ service: 'mail', continue: feedbackComposeUrl })}`;
 
 const projects = [
-  { id: 'cacr', tags: ['systems', 'dev'], name: 'CACR', category: 'CACHE CONSISTENCY · RAG', repo: 'CACR-Systems-4AI',
-    intro: 'Check whether a cached answer still has the right evidence.',
-    description: 'A Python cache for changing RAG knowledge bases. Revalidates retrieval evidence after updates and guards against changes during answer generation.',
-    stack: ['Python', 'BM25', 'Snapshot isolation', 'Cache revalidation'],
-    contribution: 'Built evidence-signature checks, immutable snapshots, an admission guard, and reproducible experiments over synthetic workloads and Wikipedia edit histories.',
-    decision: 'Re-run retrieval after knowledge-base changes and reuse an answer only when the ordered evidence signature still matches.',
-    result: 'Evidence checks', unit: 'Catches changed evidence, newly relevant chunks, and updates during generation',
-    primary: { href: `${github}/CACR-Systems-4AI/blob/main/CONSISTENCY.md`, label: 'Consistency model' },
-    links: [{ href: `${github}/CACR-Systems-4AI#headline-results`, label: 'Results and limits' }],
+  { id: 'lsm', tags: ['systems'], name: 'LSM-Tree', category: 'STORAGE ENGINE', repo: 'lsm_tree',
+    intro: 'A key-value engine that survives a crash mid-write.',
+    description: 'A C++17 log-structured merge-tree storage engine for Linux, built in the open with a team of four contributors.',
+    stack: ['C++17', 'Linux io_uring', 'CMake', 'Crash testing'],
+    contribution: 'Started and architected the engine: skip-list MemTables, an io_uring + O_DIRECT write-ahead log, SSTables, Bloom filters and leveled compaction. Added range scans across storage layers and SIGKILL crash tests at 20 fault points. Triage, review and merge as maintainer.',
+    decision: 'Offer two write acknowledgements: Async returns on submission, Durable returns only after fdatasync, with group commit across writers.',
+    result: '20 crash points', unit: 'SIGKILL recovery tested at each, plus 24 planted bugs the suite must catch',
+    primary: { href: `${github}/lsm_tree#benchmarks`, label: 'Benchmarks' },
+    links: [{ href: `${github}/lsm_tree/blob/main/DURABILITY.md`, label: 'Durability model' }, { href: `${github}/lsm_tree/pull/137`, label: 'Range scan PR' }],
     details: [
-      'Each answer records the ordered chunk IDs and content digests used to generate it. After a knowledge-base update, retrieval runs again before a cached answer can be served.',
-      'Newly relevant chunks can change retrieval without modifying the evidence recorded by an old answer. The experiments exercise this phantom case alongside changed evidence and updates during generation.',
-      'Generation pins one immutable snapshot. Before admitting the answer to the cache, the service checks whether its evidence still matches the current knowledge base.',
-      'The repository evaluates deterministic BM25 retrieval and a mock generator on seeded synthetic workloads and real Wikipedia edit histories. This checks evidence consistency; it does not establish the factual accuracy of an LLM answer.',
-      'The reported inference speedups use an assumed prefill/decode cost model. The README lists real-model experiments as pending, so those figures are not measured production inference gains.'
+      'Writes go through an io_uring submission queue. A mutex assigns each record its file offset at submission, so log order matches write order even though completions arrive out of order.',
+      'With 8 concurrent writers, Durable group commit reaches 5.9k fully synced writes/s against 3.8k for per-record fdatasync (4-vCPU VM, median of 5 runs).',
+      'Range scans merge MemTable and SSTable cursors with a min-heap, so newer values and tombstones shadow older entries exactly as point reads do.',
+      '15 CTest programs run in CI: randomized operations and scans against a reference map, crash recovery at 20 injected fault points, torn and bit-flipped logs, and fault injection around flush and compaction.',
+      'Limits: power loss is not tested, and benchmarks come from one virtual machine.'
     ],
-    command: 'python3 -m unittest discover -s tests -t .',
-    nodes: ['KB update', 'Retrieve', 'Compare', 'Reuse / rebuild'] },
+    command: 'ctest --test-dir build --output-on-failure',
+    nodes: ['Put', 'WAL', 'MemTable', 'SSTables'] },
 
-  { id: 'pulse', tags: ['systems'], name: 'PulseStream', category: 'DISTRIBUTED SYSTEMS', repo: 'PulseStream',
-    intro: 'From an HTTP request to stored telemetry.',
-    description: 'A telemetry pipeline connecting an Express API, Kafka transport, and PostgreSQL persistence.',
-    stack: ['TypeScript', 'Kafka / Redpanda', 'PostgreSQL', 'Redis'],
-    contribution: 'Built the ingestion API and consumer, then added transaction isolation, replay-conflict handling, and API-level failure tests.',
-    decision: 'Acknowledge ingestion after broker publication; keep database persistence in a separate consumer.',
-    result: '430 events/s', unit: '854 ms p99 from send to durable row (local Docker run)',
-    primary: { href: pulseBenchmark, label: 'Benchmark' },
-    links: [],
-    details: ['The API-level suite submits events through HTTP and checks acknowledged IDs, persisted payloads, and dead-letter contents across 11 scenarios, including malformed batches, concurrent retries, Redis outages, and consumer crashes.', 'PostgreSQL savepoints isolate a bad record; offsets advance only after the database transaction commits. CI also runs a pre-fix consumer and requires the batch-isolation regression to fail.', 'Canonical payload fingerprints reject conflicting reuse of a cached idempotency key. After Redis state loss or lock expiry, the consumer preserves the stored payload and dead-letters a conflicting replay.', 'In a 30-second, 50-connection run on a MacBook Air with Docker Desktop, all 12,945 acknowledged events reached PostgreSQL. The consumer drained in 0.1 s after sending stopped. The run measured 430 durable events/s and 854 ms p99 from send to durable row.', 'HTTP 202 acknowledges broker publication, not completed database persistence. Dead-letter delivery is at-least-once.'],
-    command: 'npm run test:integration',
-    screenshot: { src: 'screens/pulsestream-dashboard.webp', width: 1600, height: 788, alt: 'PulseStream live monitor showing 23 ingested events, average temperature and CPU load, a real-time metrics chart, an event injector with a 202 Accepted response, and a WebSocket log feed' } },
-  { id: 'proof', tags: ['dev'], name: 'Proofdesk', category: 'COLLABORATIVE DEVELOPER TOOLS', repo: 'Proofdesk',
-    intro: 'Write together. Preview in the browser.',
-    description: 'A deployed textbook editor with collaborative authoring, browser previews, and queued builds. A professor uses it to publish and update Interactive Linear Algebra.',
-    live: 'https://proofdesk.duckdns.org/',
-    primary: { href: 'https://proofdesk.duckdns.org/', label: 'Live app' },
-    links: [{ href: `${github}/Proofdesk/blob/main/benchmarks/docker_pipeline/README.md`, label: 'Preview measurements' }],
-    stack: ['React / Monaco', 'Node / Express', 'Y.js', 'Docker / CI/CD'],
-    contribution: 'Co-developed the editor and core integrations; maintain queued Docker builds and GitHub Actions CI/CD with open-source contributors.',
-    decision: 'Separate the immediate XML-to-HTML preview from the fuller server build toolchain.',
-    result: 'In the browser', unit: 'Live preview via Pyodide; full PDF builds run on the server',
-    details: ['The browser path is a PreTeXt-to-HTML transformer written in Python and run on Pyodide, with KaTeX for math. Full PDF builds stay on the server.', 'GitHub Actions runs automated tests and frontend builds. Deployment workflows rebuild the Docker Compose stack and check application readiness. Contributors also expanded PreTeXt coverage and hardened authorization.', 'I added the in-browser preview in June 2026, after my Mathematics Department appointment, and continue to maintain the project. A professor uses Proofdesk to publish and maintain an online textbook.'],
-    command: 'npx playwright test -c playwright.benchmark.config.ts',
-    screenshot: { src: 'screens/proofdesk-editor.webp', width: 1600, height: 792, alt: 'Proofdesk editor with PreTeXt source in Monaco on the left and the in-browser preview on the right, rendering a section title, a displayed square-root formula, and an exercise block' } },
   { id: 'codegraph', tags: ['dev'], name: 'CodeGraph', category: 'DEVELOPER TOOLING', repo: 'CodeGraph',
-    intro: 'Understand what a change can affect.',
-    description: 'A static-analysis CLI, browser explorer, and GitHub Action that trace change impact and post review findings on pull requests.',
-    stack: ['TypeScript', 'Tree-sitter', 'WebAssembly', 'GitHub Actions'],
-    contribution: 'Built dependency and call-graph analysis, the browser explorer, and a GitHub Action that updates PR impact summaries and inline findings.',
-    decision: 'Label uncertain edges rather than presenting every inferred dependency as fact.',
-    result: '4 languages', unit: 'TypeScript, JavaScript, Python and Go',
+    intro: 'Know what a change can break before it lands.',
+    description: 'A call-graph and blast-radius engine for TypeScript, JavaScript, Python and Go, shipped as a CLI, an MCP server for coding agents, a pull-request Action and a browser explorer.',
+    stack: ['TypeScript', 'Tree-sitter', 'WebAssembly', 'MCP', 'GitHub Actions'],
+    contribution: 'Built the dependency and call-graph analysis, the MCP server that checks an agent’s edit before it is written, the browser explorer, and a GitHub Action that posts impact summaries and inline findings on pull requests. Published on npm as codegraph-engine.',
+    decision: 'Label every edge resolved, probable or ambiguous rather than presenting each inferred dependency as fact.',
+    result: '98–100%', unit: 'of resolved edges match the TypeScript compiler, Jedi and the Go type checker across 10 repos',
     primary: { href: 'https://codegraph-eta.vercel.app/', label: 'Explorer' },
     links: [
       { href: 'https://www.npmjs.com/package/codegraph-engine', label: 'npm package' },
       { href: `${github}/CodeGraph/blob/main/docs/ORACLE-EVAL.md`, label: 'Evaluation method' },
       { href: `${github}/CodeGraph#on-pull-requests`, label: 'PR action setup' }
     ],
-    details: ['The GitHub Action compares a PR with its base, updates an impact summary, and can attach inline findings for removed functions and incompatible argument counts. Its structural checks have limits, including dynamic dispatch and changes in argument types or meaning.', 'The optional model-written explanation is separate from the deterministic findings and requires an API key. Its output has not been evaluated in the repository.', 'Published codegraph-engine on npm. The current repository and hosted explorer support TypeScript, JavaScript, Python, and Go. The portfolio sample runs traversal over a prepared graph.', 'Reverse traversal over call and inheritance edges identifies potentially affected symbols; importer analysis distinguishes direct and transitive test dependencies.', 'Resolved, probable, and ambiguous labels make inference uncertainty visible. The repository documents its evaluation samples and known failure modes; these are not independent production-accuracy guarantees.', 'Known limits include dynamic dispatch, name collisions, and ambiguous resolution. Consult the current repository methodology before relying on a dependency edge.'],
+    details: [
+      'Resolved edges matched the TypeScript compiler at 98% (Hono, Immer, NestJS), Jedi at 99.8% (Requests, HTTPX, Rich) and the Go type checker at 100% (7,550 of 7,550 on Cobra, Gin, Logrus, mux).',
+      'Before a coding agent writes an edit, the MCP server reports what it would break. On constructed breakage it caught every removed function’s call sites and 88% of added required parameters, with no false alarms.',
+      'Reverse traversal over call and inheritance edges finds potentially affected symbols; importer analysis separates direct and transitive test dependencies.',
+      'Limits: dynamic dispatch, name collisions and changes in argument meaning are outside what static structure can see.'
+    ],
     screenshot: { src: 'screens/codegraph-preview.jpg', width: 1600, height: 900, alt: 'CodeGraph showing the blast radius of Flask url_for, affected symbols, test files, and caller details' },
     command: 'npm test && npm run typecheck', nodes: ['Source', 'AST', 'Graph', 'Impact'] },
+
+  { id: 'proof', tags: ['dev'], name: 'Proofdesk', category: 'COLLABORATIVE DEVELOPER TOOLS', repo: 'Proofdesk',
+    intro: 'A textbook editor real courses publish from.',
+    description: 'A deployed collaborative editor a Vanderbilt professor uses to publish Interactive Linear Algebra, now piloted at Duke and Georgia Tech. Writers get an instant browser preview; full builds run in sandboxed Docker jobs.',
+    live: 'https://proofdesk.duckdns.org/',
+    primary: { href: 'https://proofdesk.duckdns.org/', label: 'Live app' },
+    links: [{ href: `${github}/Proofdesk/blob/main/benchmarks/docker_pipeline/README.md`, label: 'Build pipeline measurements' }],
+    stack: ['React / Monaco', 'Node / Express', 'Y.js', 'Redis / BullMQ', 'Docker'],
+    contribution: 'Led the project: Y.js collaboration, Express APIs, BullMQ/Redis queues for sandboxed Docker builds, a commit-keyed build cache, the in-browser preview and GitHub Actions CI/CD. Maintain it with open-source contributors.',
+    decision: 'Key the build cache by repository and commit, and keep the instant preview in the browser so heavy builds never block writing.',
+    result: '13.7x', unit: 'faster reopening of a built book: 18.0 s to 1.3 s, median of 50 sandbox runs',
+    details: [
+      'Benchmarked 13 build paths across container, server and browser conditions: 650 runs with 0 incorrect outputs. The benchmark surfaced defects, including cache poisoning, which were then fixed.',
+      'A persistent container cuts repeat builds from 11.4 s to 7.0 s, and browser pre-warm cuts the first preview from 2.5 s to 0.6 s.',
+      'The browser preview is a PreTeXt-to-HTML transformer in Python, run on Pyodide with KaTeX for math. Full PDF builds stay on the server.',
+      'Limits: timings come from a 4-vCPU sandbox, and the browser preview covers a subset of PreTeXt.'
+    ],
+    command: 'npx playwright test -c playwright.benchmark.config.ts',
+    screenshot: { src: 'screens/proofdesk-editor.webp', width: 1600, height: 792, alt: 'Proofdesk editor with PreTeXt source in Monaco on the left and the in-browser preview on the right, rendering a section title, a displayed square-root formula, and an exercise block' } },
+
+  { id: 'pulse', tags: ['systems'], name: 'PulseStream', category: 'DISTRIBUTED SYSTEMS', repo: 'PulseStream',
+    intro: 'Every acknowledged event reaches the database.',
+    description: 'A telemetry pipeline connecting an Express API, Kafka transport, and PostgreSQL persistence.',
+    stack: ['TypeScript', 'Kafka / Redpanda', 'PostgreSQL', 'Redis'],
+    contribution: 'Built the ingestion API and consumer, then added transaction isolation, replay-conflict handling, and API-level failure tests.',
+    decision: 'Acknowledge ingestion after broker publication; keep database persistence in a separate consumer that commits offsets only after the database transaction.',
+    result: '0 lost', unit: 'of 12,945 acknowledged events, with 11 failure scenarios tested through HTTP',
+    primary: { href: pulseBenchmark, label: 'Benchmark' },
+    links: [],
+    details: ['The API-level suite submits events through HTTP and checks acknowledged IDs, persisted payloads, and dead-letter contents across 11 scenarios, including malformed batches, concurrent retries, Redis outages, and consumer crashes.', 'PostgreSQL savepoints isolate a bad record; offsets advance only after the database transaction commits. CI also runs a pre-fix consumer and requires the batch-isolation regression to fail.', 'Canonical payload fingerprints reject conflicting reuse of a cached idempotency key. After Redis state loss or lock expiry, the consumer preserves the stored payload and dead-letters a conflicting replay.', 'In a 30-second, 50-connection local run, all 12,945 acknowledged events reached PostgreSQL. Limits: HTTP 202 acknowledges broker publication, not completed persistence, and dead-letter delivery is at-least-once.'],
+    command: 'npm run test:integration',
+    screenshot: { src: 'screens/pulsestream-dashboard.webp', width: 1600, height: 788, alt: 'PulseStream live monitor showing 23 ingested events, average temperature and CPU load, a real-time metrics chart, an event injector with a 202 Accepted response, and a WebSocket log feed' } },
 ];
 
 const moreProjects = [
-  { name: 'LSM-Tree', text: 'A collaborative C++ storage engine with range scans across MemTables and SSTables; I maintain the project and review recovery behavior.', repo: 'lsm_tree' },
+  { name: 'CACR', text: 'A Python cache for changing RAG knowledge bases: it revalidates retrieval evidence after updates and guards against changes during answer generation.', repo: 'CACR-Systems-4AI' },
   { name: 'Releasegate', text: 'Evolved from Checkout Release Recovery: an agent proposes a repair, and independent regression checks provide evidence for human review.', repo: 'Releasegate', private: true },
   { name: 'Satya', text: 'Verifies UI claims against persisted API state with Playwright checks across eight test suites in CI.', repo: 'Satya-' },
 ];
@@ -110,9 +122,9 @@ const toolkit = [
 ];
 
 const jobs = [
-  { id: 'amplify', date: 'Aug 2026 – Present', role: 'Research Assistant, Software Engineering', org: 'Amplify GenAI Innovation Center', text: 'Software engineering research assistant at Vanderbilt’s Amplify GenAI Innovation Center.', links: [] },
-  { id: 'beam', date: 'Oct 2025 – Aug 2026', role: 'Research Assistant, Machine Learning', org: 'VU-BEAM Lab', text: 'Implemented contrastive pretraining and supervised fine-tuning in ReCL, with PyTorch data loading and augmentation for ultrasound research.', links: [] },
-  { id: 'math', date: 'Sep 2025 – May 2026', role: 'Research Assistant, Software Engineering', org: 'Mathematics Department', text: 'Co-developed Proofdesk with React/Monaco, Node/Express, and Y.js collaboration. Continue to maintain browser previews, queued Docker builds, and GitHub Actions CI/CD after the appointment.', links: [{ href: 'https://proofdesk.duckdns.org/', label: 'Live app' }, { href: `${github}/Proofdesk`, label: 'Source' }] },
+  { id: 'amplify', date: 'Aug 2026 – Present', role: 'Software Engineering Intern', org: 'Amplify GenAI Innovation Center', text: 'Built Interactive Docs: Word, Excel and PowerPoint editing inside chat, with AI edits shown as diffs for review; 90% of AI edits are accepted. Moved artifact storage to versioned S3 with DynamoDB pointers, lifting the 400 KB item limit, with transactional saves. Built Projects end to end: serverless APIs over 3 DynamoDB tables and a React workspace behind a feature flag. Designed context assembly that sends files whole up to 25k tokens and switches to per-message retrieval beyond that.', links: [] },
+  { id: 'math', date: 'Sep 2025 – May 2026', role: 'Software Engineering Intern', org: 'Mathematics Department', text: 'Led Proofdesk, the Y.js collaborative editor a Vanderbilt professor uses to publish Interactive Linear Algebra, now piloted at Duke and Georgia Tech. Added a commit-keyed build cache that cut reopening a book from 18.0 s to 1.3 s (13.7x), and benchmarked 13 build paths with 0 incorrect outputs in 650 runs.', links: [{ href: 'https://proofdesk.duckdns.org/', label: 'Live app' }, { href: `${github}/Proofdesk`, label: 'Source' }] },
+  { id: 'beam', date: 'Oct 2025 – Aug 2026', role: 'Research Assistant, Machine Learning', org: 'VU-BEAM Lab', text: 'Implemented contrastive pretraining and supervised fine-tuning in PyTorch, with data loading and augmentation for ultrasound research.', links: [] },
 ];
 
 const contributions = [
@@ -170,8 +182,8 @@ const navItems = [
   ['work', 'Work'],
   ['experience', 'Experience'],
   ['open-source', 'Open source'],
-  ['writing', 'Writing'],
   ['about', 'Background'],
+  ['writing', 'Writing'],
   ['currently', 'Currently'],
 ];
 const ease = [0.2, 0.7, 0.2, 1];
@@ -193,6 +205,7 @@ const emphasis = [
   'evidence consistency', 'assumed prefill/decode cost model',
   '12,945 acknowledged events', '430 durable events/s',
   'used by a professor', 'A professor uses Proofdesk', 'resolved, probable, and ambiguous',
+  'Interactive Docs', '90% of AI edits are accepted', '13.7x', 'Led Proofdesk',
 ];
 
 function Emphasis({ children }) {
@@ -336,9 +349,9 @@ export default function App() {
       <section className="hero wrap" id="top">
         <div className="hero-copy">
           <motion.div className="availability" {...fade(0)}><span/>Available for 2027 new-grad roles</motion.div>
-          <motion.h1 {...fade(0.08)}>Software engineer.<br/><span>Building reliable systems.</span></motion.h1>
+          <motion.h1 {...fade(0.08)}>Software engineer.<br/><span>Storage, distributed systems and developer tools.</span></motion.h1>
           <a className="hero-evidence" href="#open-source"><GitPullRequest size={19} aria-hidden="true"/><span><strong>3 merged PyTorch fixes</strong><small>C++ and Python · regression tests</small></span></a>
-          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar, a Vanderbilt M.S. Computer Science student graduating in April 2027. I build distributed systems and developer tools in <strong>C++, Python, and TypeScript</strong>.</motion.p>
+          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar, a Vanderbilt M.S. Computer Science student graduating in April 2027 and a software engineering intern at Vanderbilt’s Amplify GenAI Innovation Center. I build storage engines, data pipelines and developer tools in <strong>C++, Python, and TypeScript</strong>.</motion.p>
           <motion.div className="hero-actions" {...fade(0.24)}>
             <a className="button primary" href="#work">Explore my work</a>
             <a className="button secondary" href={resume} target="_blank" rel="noreferrer"><FileText size={16}/>Résumé</a>
@@ -357,9 +370,9 @@ export default function App() {
 
       <section className="stats wrap" aria-label="Highlights">
         <Reveal className="stat"><strong><CountUp to={3}/></strong><span>merged PyTorch fixes (C++ and Python), with regression tests</span></Reveal>
-        <Reveal className="stat" delay={0.06}><strong><CountUp to={430}/></strong><span>durable events/s in a local PulseStream run</span></Reveal>
-        <Reveal className="stat" delay={0.12}><strong><CountUp to={854}/><small>ms</small></strong><span>p99 from send to durable row in that run</span></Reveal>
-        <Reveal className="stat" delay={0.18}><strong><CountUp to={11}/></strong><span>failure scenarios tested through HTTP</span></Reveal>
+        <Reveal className="stat" delay={0.06}><strong><CountUp to={112}/></strong><span>outside pull requests reviewed and merged as a project maintainer</span></Reveal>
+        <Reveal className="stat" delay={0.12}><strong>13.7<small>x</small></strong><span>faster book reopen from Proofdesk’s commit-keyed build cache</span></Reveal>
+        <Reveal className="stat" delay={0.18}><strong><CountUp to={20}/></strong><span>crash points where LSM-Tree recovery is tested with SIGKILL</span></Reveal>
       </section>
 
       <section className="section wrap" id="work">
@@ -369,7 +382,7 @@ export default function App() {
 
       <section className="section band" id="experience">
         <div className="wrap">
-          <SectionHead eyebrow="Experience" title="Engineering in practice">Research and engineering roles at Vanderbilt.</SectionHead>
+          <SectionHead eyebrow="Experience" title="Engineering in practice">Software engineering and research roles at Vanderbilt.</SectionHead>
           <ol className="timeline">
             {jobs.map((job, i) => <Reveal as="li" className="job" delay={i * 0.06} key={job.id} id={`job-${job.id}`}>
               <div className="job-date">{job.date}</div>
@@ -384,7 +397,7 @@ export default function App() {
       </section>
 
       <section className="section wrap" id="open-source">
-        <SectionHead eyebrow="Open source" title="Fixing what happens at the edges">Merged fixes in PyTorch, each with regression tests, plus a storage engine I maintain.</SectionHead>
+        <SectionHead eyebrow="Open source" title="Fixing what happens at the edges">Merged fixes in PyTorch, each with regression tests. As maintainer of LSM-Tree and Proofdesk during ELUSOC 2026, I reviewed and merged 112 outside pull requests.</SectionHead>
         <div className="oss-grid">
           {contributions.map((item, i) => <Reveal key={item.href} delay={i * 0.07}>
             <article className="oss" id={`contribution-${i}`}>
@@ -403,24 +416,6 @@ export default function App() {
               </details>
             </article>
           </Reveal>)}
-        </div>
-      </section>
-
-      <section className="section band" id="writing">
-        <div className="wrap split">
-          <div>
-            <SectionHead eyebrow="Writing" title="Notes on how systems work">My take on how engineering teams <strong>build and scale their systems</strong>.</SectionHead>
-            <Reveal><ul className="writing-list">{posts.map(([slug, title]) => <li key={slug}><a className="writing-post" href={asset(`writing/${slug}/index.html`)}><span>{title}</span><ArrowRight size={16} aria-hidden="true"/></a></li>)}</ul>
-              <External className="text-link spaced" href="https://medium.com/@simplyharsha">More writing on Medium</External></Reveal>
-          </div>
-          <div>
-            <SectionHead eyebrow="Publication" title="Research and credentials"/>
-            <Reveal className="pub-stack">
-              <External className="pub" href="https://ieeexplore.ieee.org/abstract/document/11399172"><small>IEEE CICT 2025 · CO-AUTHOR</small><strong>Industrial IoT anomaly detection</strong><p>Compared GCN, GAT, and autoencoder approaches.</p></External>
-              <External className="pub" href={asset('AWS Certified AI Practitioner.pdf')}><small>CERTIFICATION</small><strong>AWS Certified AI Practitioner</strong></External>
-              <div className="pub static"><small>CERTIFICATION</small><strong>Microsoft Azure AI Fundamentals</strong></div>
-            </Reveal>
-          </div>
         </div>
       </section>
 
@@ -445,6 +440,24 @@ export default function App() {
               {toolkit.map(([label, items]) => <div key={label}><dt>{label}</dt><dd>{items.map(item => <span key={item}>{item}</span>)}</dd></div>)}
             </dl>
           </Reveal>
+        </div>
+      </section>
+
+      <section className="section band" id="writing">
+        <div className="wrap split">
+          <div>
+            <SectionHead eyebrow="Writing" title="Notes on how systems work">My take on how engineering teams <strong>build and scale their systems</strong>.</SectionHead>
+            <Reveal><ul className="writing-list">{posts.map(([slug, title]) => <li key={slug}><a className="writing-post" href={asset(`writing/${slug}/index.html`)}><span>{title}</span><ArrowRight size={16} aria-hidden="true"/></a></li>)}</ul>
+              <External className="text-link spaced" href="https://medium.com/@simplyharsha">More writing on Medium</External></Reveal>
+          </div>
+          <div>
+            <SectionHead eyebrow="Publication" title="Research and credentials"/>
+            <Reveal className="pub-stack">
+              <External className="pub" href="https://ieeexplore.ieee.org/abstract/document/11399172"><small>IEEE CICT 2025 · CO-AUTHOR</small><strong>Industrial IoT anomaly detection</strong><p>Compared GCN, GAT, and autoencoder approaches.</p></External>
+              <External className="pub" href={asset('AWS Certified AI Practitioner.pdf')}><small>CERTIFICATION</small><strong>AWS Certified AI Practitioner</strong></External>
+              <div className="pub static"><small>CERTIFICATION</small><strong>Microsoft Azure AI Fundamentals</strong></div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
