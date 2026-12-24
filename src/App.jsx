@@ -459,7 +459,6 @@ export default function App() {
               <External className="pub" href="https://ieeexplore.ieee.org/abstract/document/11399172"><small>IEEE CICT 2025 · CO-AUTHOR</small><strong>Industrial IoT anomaly detection</strong><p>Compared GCN, GAT, and autoencoder approaches.</p></External>
               <div className="pub static"><small>CERTIFICATION · DEC 2026</small><strong>AWS Certified Solutions Architect – Associate</strong></div>
               <External className="pub" href={asset('AWS Certified AI Practitioner.pdf')}><small>CERTIFICATION</small><strong>AWS Certified AI Practitioner</strong></External>
-              <div className="pub static"><small>CERTIFICATION</small><strong>Microsoft Azure AI Fundamentals</strong></div>
             </Reveal>
           </div>
         </div>
