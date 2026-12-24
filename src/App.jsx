@@ -240,10 +240,12 @@ function CountUp({ to }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
-  const [n, setN] = useState(0);
+  // Start at the real value so the page text (screen readers, link previews,
+  // text-only tools) never reads 0; the count-up runs while the card is still
+  // hidden by its Reveal fade-in.
+  const [n, setN] = useState(to);
   useEffect(() => {
-    if (!inView) return undefined;
-    if (reduce) { setN(to); return undefined; }
+    if (!inView || reduce) return undefined;
     const controls = animate(0, to, { duration: 1.3, ease: 'easeOut', onUpdate: v => setN(Math.round(v)) });
     return () => controls.stop();
   }, [inView, to, reduce]);
