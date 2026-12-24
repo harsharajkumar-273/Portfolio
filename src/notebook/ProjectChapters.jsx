@@ -27,7 +27,9 @@ function ProjectDialog({ project, onClose }) {
 function ProjectCard({ project, onOpen }) {
   const summary = projectSummaries[project.id];
   return <article className="system-card" id={`project-${project.id}`}>
-    <div className={`system-card-visual visual-${project.id}`} role="img" aria-label={`${project.name}: ${summary.diagramLabel}`}><ProjectPreview id={project.id}/></div>
+    {project.screenshot
+      ? <div className={`system-card-visual has-shot visual-${project.id}`}><img className="system-card-shot" src={`${import.meta.env.BASE_URL}${project.screenshot.src}`} alt={project.screenshot.alt} width={project.screenshot.width} height={project.screenshot.height} loading="lazy" decoding="async"/></div>
+      : <div className={`system-card-visual visual-${project.id}`} role="img" aria-label={`${project.name}: ${summary.diagramLabel}`}><ProjectPreview id={project.id}/></div>}
     <div className="system-card-body"><span className="notebook-label">{summary.category}</span><h3><a className="project-title-link" href={project.primary.href} target="_blank" rel="noreferrer">{project.name}<ArrowUpRight size={19} aria-hidden="true"/></a></h3><div className="system-card-links" aria-label={`${project.name} links`}><a href={project.primary.href} target="_blank" rel="noreferrer" aria-label={`${project.name}: ${project.primary.label}`}>{summary.destinationLabel}<ArrowUpRight size={15} aria-hidden="true"/></a><a href={`https://github.com/harsharajkumar-273/${project.repo}`} target="_blank" rel="noreferrer" aria-label={`${project.name} source code`}>GitHub<ArrowUpRight size={15} aria-hidden="true"/></a></div><p>{project.intro}</p><p className="card-technologies">{project.stack.slice(0, 3).join(' · ')}</p><div className="system-card-metric"><strong>{project.result}</strong><span>{project.unit}</span></div><div className="system-card-actions"><button className="button primary sm" onClick={() => onOpen(project)}>System design & demo</button></div></div>
   </article>;
 }
