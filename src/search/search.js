@@ -1,10 +1,9 @@
-export function buildSearchIndex({ projects, moreProjects, jobs, contributions, toolkit, currentWork = [] }) {
+export function buildSearchIndex({ projects, moreProjects, jobs, contributions, toolkit }) {
   return [
     ...projects.map(p => ({ id: `project-${p.id}`, kind: 'Project', title: p.name, summary: p.intro, tags: p.stack.join(' '), text: [p.description, p.contribution, p.decision, ...p.details].join(' '), projectId: p.id })),
     ...moreProjects.map(p => ({ id: `more-${p.repo}`, kind: 'Project', title: p.name, summary: p.text, text: p.text, target: `more-${p.repo}`, expand: true })),
     ...jobs.map(j => ({ id: `job-${j.id}`, kind: 'Experience', title: j.org, summary: j.role, text: `${j.role} ${j.text} ${j.date}`, target: `job-${j.id}`, expand: true })),
     ...contributions.map((c, i) => ({ id: `contribution-${i}`, kind: 'Contribution', title: c.title, summary: c.impact, tags: c.tag, text: [c.issue, c.example, c.fix, c.verification].join(' '), target: `contribution-${i}`, expand: true })),
-    ...currentWork.map(item => ({ id: `current-${item.id}`, kind: 'Currently', title: item.title, summary: item.text, tags: `currently current ${item.category} ${item.status || ''}`, text: [item.text, ...(item.details || [])].join(' '), target: `current-${item.id}` })),
     { id: 'background', kind: 'Background', title: 'Education and toolkit', summary: 'Vanderbilt M.S. Computer Science · May 2027 · VIT Chennai', text: toolkit.map(([label, values]) => `${label} ${values.join(' ')}`).join(' '), target: 'about' },
     { id: 'credentials', kind: 'Credential', title: 'AWS Certified Solutions Architect – Associate', summary: 'Certification · Dec 2026', tags: 'aws certification certified solutions architect associate saa-c03 cloud credentials', target: 'writing' },
     { id: 'contact', kind: 'Contact', title: 'Contact Harsha', summary: '2027 software engineering opportunities · Nashville · open to relocation', text: 'email resume résumé availability hire new grad', target: 'contact' },
@@ -12,7 +11,6 @@ export function buildSearchIndex({ projects, moreProjects, jobs, contributions, 
     { id: 'section-work', kind: 'Section', title: 'Projects', summary: 'System designs, interactive demos, and source code.', tags: 'work selected work portfolio projects', target: 'work' },
     { id: 'section-contributions', kind: 'Section', title: 'Open source', summary: 'PyTorch contributions and storage-engine fixes.', tags: 'contributions upstream pull requests', target: 'open-source' },
     { id: 'section-writing', kind: 'Section', title: 'Writing', summary: 'Engineering articles and system-design notes.', tags: 'articles blog posts notes', target: 'writing' },
-    { id: 'section-currently', kind: 'Section', title: 'Currently', summary: 'Current research projects and ongoing maintenance.', tags: 'current research now ongoing', target: 'currently' },
   ];
 }
 
