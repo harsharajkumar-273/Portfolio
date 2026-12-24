@@ -351,14 +351,14 @@ export default function App() {
           <motion.div className="availability" {...fade(0)}><span/>Available for 2027 new-grad roles</motion.div>
           <motion.h1 {...fade(0.08)}>Software engineer.<br/><span>Storage, distributed systems and developer tools.</span></motion.h1>
           <a className="hero-evidence" href="#open-source"><GitPullRequest size={19} aria-hidden="true"/><span><strong>3 merged PyTorch fixes</strong><small>C++ and Python · regression tests</small></span></a>
-          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar, a Vanderbilt M.S. Computer Science student graduating in April 2027 and a software engineering intern at Vanderbilt’s Amplify GenAI Innovation Center. I build storage engines, data pipelines and developer tools in <strong>C++, Python, and TypeScript</strong>.</motion.p>
+          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar, a Vanderbilt M.S. Computer Science student graduating in May 2027 and a software engineering intern at Vanderbilt’s Amplify GenAI Innovation Center. I build storage engines, data pipelines and developer tools in <strong>C++, Python, and TypeScript</strong>.</motion.p>
           <motion.div className="hero-actions" {...fade(0.24)}>
             <a className="button primary" href="#work">Explore my work</a>
             <a className="button secondary" href={resume} target="_blank" rel="noreferrer"><FileText size={16}/>Résumé</a>
             <a className="text-link" href={`mailto:${email}`}><Mail size={15}/>{email}</a>
           </motion.div>
           <motion.ul className="facts" {...fade(0.3)}>
-            <li><GraduationCap size={16}/>M.S. Computer Science, Vanderbilt · April 2027</li>
+            <li><GraduationCap size={16}/>M.S. Computer Science, Vanderbilt · May 2027</li>
             <li><MapPin size={16}/>Nashville, TN · open to relocation</li>
           </motion.ul>
         </div>
@@ -425,7 +425,7 @@ export default function App() {
           <Reveal className="edu-card">
             <h3 className="card-label">Education</h3>
             <div className="edu-item">
-              <div className="edu-top"><strong>Vanderbilt University</strong><span>Apr 2027</span></div>
+              <div className="edu-top"><strong>Vanderbilt University</strong><span>May 2027</span></div>
               <p>M.S. Computer Science · GPA 3.6/4.0</p>
               <ul className="tags"><li>Operating Systems</li><li>Systems for AI</li><li>Cyber-Physical AI</li><li>Representation Learning</li><li>Cloud Computing</li></ul>
             </div>
@@ -454,6 +454,7 @@ export default function App() {
             <SectionHead eyebrow="Publication" title="Research and credentials"/>
             <Reveal className="pub-stack">
               <External className="pub" href="https://ieeexplore.ieee.org/abstract/document/11399172"><small>IEEE CICT 2025 · CO-AUTHOR</small><strong>Industrial IoT anomaly detection</strong><p>Compared GCN, GAT, and autoencoder approaches.</p></External>
+              <div className="pub static"><small>CERTIFICATION · DEC 2026</small><strong>AWS Certified Solutions Architect – Associate</strong></div>
               <External className="pub" href={asset('AWS Certified AI Practitioner.pdf')}><small>CERTIFICATION</small><strong>AWS Certified AI Practitioner</strong></External>
               <div className="pub static"><small>CERTIFICATION</small><strong>Microsoft Azure AI Fundamentals</strong></div>
             </Reveal>
