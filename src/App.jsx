@@ -54,6 +54,7 @@ const projects = [
       'Reverse traversal over call and inheritance edges finds potentially affected symbols; importer analysis separates direct and transitive test dependencies.',
       'Limits: dynamic dispatch, name collisions and changes in argument meaning are outside what static structure can see.'
     ],
+    heroShot: { src: 'screens/hero-codegraph.webp', alt: 'CodeGraph blast radius for Flask url_for: a call graph of affected functions and tests beside a panel reading 40 symbols in 19 files could break if this changes', label: 'of resolved edges match TypeScript, Python and Go tooling' },
     screenshot: { src: 'screens/codegraph-preview.jpg', width: 1600, height: 900, alt: 'CodeGraph showing the blast radius of Flask url_for, affected symbols, test files, and caller details' },
     command: 'npm test && npm run typecheck', nodes: ['Source', 'AST', 'Graph', 'Impact'] },
 
@@ -74,6 +75,7 @@ const projects = [
       'Limits: timings come from a 4-vCPU sandbox, and the browser preview covers a subset of PreTeXt.'
     ],
     command: 'npx playwright test -c playwright.benchmark.config.ts',
+    heroShot: { src: 'screens/hero-proofdesk.webp', alt: 'Proofdesk editor with PreTeXt source on the left and the rendered Vectors and Length section, formula and exercise on the right', label: 'faster reopening of a built book' },
     screenshot: { src: 'screens/proofdesk-editor.webp', width: 1600, height: 792, alt: 'Proofdesk editor with PreTeXt source in Monaco on the left and the in-browser preview on the right, rendering a section title, a displayed square-root formula, and an exercise block' } },
 
   { id: 'pulse', tags: ['systems'], name: 'PulseStream', category: 'DISTRIBUTED SYSTEMS', repo: 'PulseStream',
@@ -87,6 +89,7 @@ const projects = [
     links: [],
     details: ['The API-level suite submits events through HTTP and checks acknowledged IDs, persisted payloads, and dead-letter contents across 11 scenarios, including malformed batches, concurrent retries, Redis outages, and consumer crashes.', 'PostgreSQL savepoints isolate a bad record; offsets advance only after the database transaction commits. CI also runs a pre-fix consumer and requires the batch-isolation regression to fail.', 'Canonical payload fingerprints reject conflicting reuse of a cached idempotency key. After Redis state loss or lock expiry, the consumer preserves the stored payload and dead-letters a conflicting replay.', 'In a 30-second, 50-connection local run, all 12,945 acknowledged events reached PostgreSQL. Limits: HTTP 202 acknowledges broker publication, not completed persistence, and dead-letter delivery is at-least-once.'],
     command: 'npm run test:integration',
+    heroShot: { src: 'screens/hero-pulsestream.webp', alt: 'PulseStream live monitor with a real-time metrics chart and an event injector showing a 202 Accepted response', label: 'of 12,945 acknowledged events' },
     screenshot: { src: 'screens/pulsestream-dashboard.webp', width: 1600, height: 788, alt: 'PulseStream live monitor showing 23 ingested events, average temperature and CPU load, a real-time metrics chart, an event injector with a 202 Accepted response, and a WebSocket log feed' } },
 ];
 
@@ -286,7 +289,7 @@ export default function App() {
             <li><MapPin size={16}/>Nashville, TN · open to relocation</li>
           </motion.ul>
         </div>
-        <HeroShowcase projects={projects.filter(project => project.screenshot)} onOpen={setSelectedProject}/>
+        <HeroShowcase projects={projects.filter(project => project.heroShot)} onOpen={setSelectedProject}/>
       </section>
 
       <section className="section wrap" id="work">
