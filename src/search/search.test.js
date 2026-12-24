@@ -19,7 +19,7 @@ test('experience navigates to its section before roles and incidental article me
 });
 
 test('section names and work-history aliases resolve to navigation targets', () => {
-  for (const [query, target] of [['EXPERIENCE', 'experience'], ['work experience', 'experience'], ['Projects', 'work'], ['writing', 'writing'], ['open source', 'open-source'], ['currently', 'currently']]) {
+  for (const [query, target] of [['EXPERIENCE', 'experience'], ['work experience', 'experience'], ['Projects', 'work'], ['writing', 'writing'], ['open source', 'open-source']]) {
     assert.equal(searchEntries(documents, query)[0].target, target, query);
   }
 });

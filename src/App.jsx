@@ -16,16 +16,6 @@ const barrierFix = 'https://github.com/pytorch/pytorch/pull/202783';
 const pulseBenchmark = `${github}/PulseStream#benchmark`;
 const linkedIn = 'https://www.linkedin.com/in/harsharajkumar273/';
 const email = 'harsharajkumar273@gmail.com';
-const feedbackDraft = new URLSearchParams({
-  view: 'cm',
-  fs: '1',
-  to: `Harsha Raj Kumar <${email}>`,
-  su: 'Feedback on your research projects',
-  body: 'Hi Harsha,\n\nI read about your research projects and wanted to share some feedback.\n\nMy suggestion or question:\n[Add your thoughts here]\n\nRelevant paper or resource (optional):\n[Add a link]\n\nBest,\n[Your name]',
-});
-const feedbackComposeUrl = `https://mail.google.com/mail/?${feedbackDraft}`;
-// Preserve the compose destination when Google needs an account selection or sign-in.
-const feedbackUrl = `https://accounts.google.com/AccountChooser/signinchooser?${new URLSearchParams({ service: 'mail', continue: feedbackComposeUrl })}`;
 
 const projects = [
   { id: 'lsm', tags: ['systems'], name: 'LSM-Tree', category: 'STORAGE ENGINE', repo: 'lsm_tree',
@@ -108,12 +98,6 @@ const moreProjects = [
   { name: 'Satya', text: 'Verifies UI claims against persisted API state with Playwright checks across eight test suites in CI.', repo: 'Satya-' },
 ];
 
-const currentWork = [
-  { id: 'model-voting', category: 'Independent research', title: 'Small-model voting for bug localization', status: 'Evaluation underway · results pending', text: 'Testing low-cost voting against keyword matching and a single-model attempt on 300 SWE-bench bug reports.', details: ['Compare two vote-aggregation methods across Ember and four small local models. The task predicts the buggy file from a real GitHub bug report and a repository file list.', 'The local-model evaluation is in progress. Ember evaluation is still pending API access; there are no final accuracy or cost conclusions yet.', 'The paper draft and analysis plan are prepared, with TMLR as the target venue.'], links: [] },
-  { id: 'transfer-correctness', category: 'Independent research', title: 'AI-written transfers under failure', status: 'Lab validated · model experiments pending', text: 'A seeded failure-testing lab checks money conservation, atomic transfers, and truthful responses under crashes and retries.', details: ['Seeded failures test money conservation, all-or-nothing transfers, and whether client responses reflect the actual outcome.', 'The lab catches planted bugs: four of six pass normal tests and fail only under injected failures. These are validation results for the lab, not results from AI-generated code.', 'The sandbox and analysis plan are ready. Model generation has not started; the planned experiment compares specification-only, skeleton, and pitfalls-aware prompts.', 'This is a simulated transfer system, not an implementation or evaluation of the real UPI network. The target is a workshop paper in February 2027.'], links: [] },
-  { id: 'maintenance', category: 'Ongoing maintenance', title: 'Keeping Proofdesk useful', text: 'Maintaining Proofdesk’s browser preview, build queue, and CI/CD with open-source contributors.', links: [{ label: 'Proofdesk', projectId: 'proof' }] },
-];
-
 const toolkit = [
   ['Languages', ['C++', 'Python', 'TypeScript', 'JavaScript', 'Go', 'Java', 'SQL']],
   ['Services & data', ['Node / Express', 'FastAPI', 'Kafka / Redpanda', 'PostgreSQL', 'Redis']],
@@ -184,7 +168,6 @@ const navItems = [
   ['open-source', 'Open source'],
   ['about', 'Background'],
   ['writing', 'Writing'],
-  ['currently', 'Currently'],
 ];
 const ease = [0.2, 0.7, 0.2, 1];
 
@@ -298,7 +281,7 @@ export default function App() {
   const [active, setActive] = useState('');
   const [selectedProject, setSelectedProject] = useState(null);
   const [searchOpen, setSearchOpen] = useState(() => new URLSearchParams(location.search).has('search'));
-  const searchEntries = useMemo(() => buildSearchIndex({ projects, moreProjects, jobs, contributions, toolkit, currentWork }), []);
+  const searchEntries = useMemo(() => buildSearchIndex({ projects, moreProjects, jobs, contributions, toolkit }), []);
   function closeSearch() {
     setSearchOpen(false);
     const url = new URL(location.href);
@@ -462,12 +445,6 @@ export default function App() {
             </Reveal>
           </div>
         </div>
-      </section>
-
-      <section className="section wrap currently-section" id="currently" aria-labelledby="currently-title">
-        <div className="currently-heading"><div><p className="eyebrow">Currently</p><h2 id="currently-title">What I’m working on</h2></div><p>Personal projects, research, and the software I continue to maintain.</p></div>
-        <div className="currently-grid">{currentWork.map(item => <article key={item.id} id={`current-${item.id}`}><span className="notebook-label">{item.category}</span><h3>{item.title}</h3>{item.status && <p className="current-status">{item.status}</p>}<p>{item.text}</p>{item.details && <details className="current-study-details"><summary>Research plan & current status</summary><ul>{item.details.map(detail => <li key={detail}>{detail}</li>)}</ul></details>}<div className="currently-links">{item.links.map(link => link.projectId ? <button key={link.label} onClick={() => setSelectedProject(projects.find(project => project.id === link.projectId))}>{link.label}</button> : <a key={link.label} href={link.href}>{link.label}</a>)}</div></article>)}</div>
-        <div className="research-feedback"><div><h3>Have ideas or feedback?</h3><p>I’d love to hear your suggestions, relevant papers, or thoughts on the experiments.</p></div><a href={feedbackUrl} target="_blank" rel="noreferrer" aria-label="Share feedback — open a prefilled Gmail draft in a new tab">Share feedback <span className="feedback-destination">Opens a prefilled Gmail draft</span></a></div>
       </section>
 
       <section className="contact wrap" id="contact" aria-labelledby="contact-title">
