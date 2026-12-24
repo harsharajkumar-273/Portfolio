@@ -27,19 +27,3 @@ export function Architecture({ architecture, selected, onSelect, activeEdge, com
   </div>;
 }
 
-export function HeroBlueprint() {
-  return <div className="hero-blueprint">
-    <div className="blueprint-header"><span className="notebook-label">Architecture note / PulseStream</span><span className="blueprint-kind">ASYNC PIPELINE</span></div>
-    <h2>“Accepted” is just<br/>the beginning.</h2>
-    <p>One event. Two important boundaries.</p>
-    <div className="hero-flow" aria-label="PulseStream flow: Express API publishes to Kafka; a batch consumer writes to PostgreSQL.">
-      <div><Braces size={20}/><strong>Express API</strong><span>Validate & publish</span></div><span className="flow-connection" aria-hidden="true"/>
-      <div><Layers size={20}/><strong>Kafka</strong><span>Buffer events</span></div>
-      <div className="flow-boundary"><code>202 ACCEPTED</code><span>Published to the broker</span></div>
-      <div><Server size={20}/><strong>Consumer</strong><span>Process a batch</span></div><span className="flow-connection" aria-hidden="true"/>
-      <div><Database size={20}/><strong>PostgreSQL</strong><span>Commit the write</span></div>
-      <div className="flow-boundary durable"><code>COMMIT</code><span>Now the row is durable</span></div>
-    </div>
-    <div className="blueprint-foot"><span>Simplified project architecture</span><a href="#project-pulse">Explore the design</a></div>
-  </div>;
-}
