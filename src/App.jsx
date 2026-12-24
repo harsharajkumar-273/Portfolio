@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { animate, motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, FileText, GitPullRequest, Mail, MapPin, GraduationCap, Search, Menu } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, FileText, GitPullRequest, Mail, MapPin, GraduationCap, BadgeCheck, Search, Menu } from 'lucide-react';
 
 import ProjectChapters from './notebook/ProjectChapters';
 import { HeroBlueprint } from './notebook/Architecture.jsx';
@@ -359,6 +359,7 @@ export default function App() {
           </motion.div>
           <motion.ul className="facts" {...fade(0.3)}>
             <li><GraduationCap size={16}/>M.S. Computer Science, Vanderbilt · May 2027</li>
+            <li><BadgeCheck size={16}/>AWS Certified Solutions Architect – Associate</li>
             <li><MapPin size={16}/>Nashville, TN · open to relocation</li>
           </motion.ul>
         </div>
