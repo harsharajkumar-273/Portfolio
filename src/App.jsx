@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { animate, motion, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, ArrowRight, FileText, GitPullRequest, Mail, MapPin, GraduationCap, BadgeCheck, Search, Menu } from 'lucide-react';
 
 import ProjectChapters from './notebook/ProjectChapters';
-import { HeroBlueprint } from './notebook/Architecture.jsx';
 import { buildSearchIndex } from './search/search';
 const SearchDialog = lazy(() => import('./search/SearchDialog'));
 
@@ -171,11 +170,6 @@ const navItems = [
 ];
 const ease = [0.2, 0.7, 0.2, 1];
 
-const iconProps = { width: 16, height: 16, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false };
-const GithubIcon = () => <svg {...iconProps} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>;
-const LinkedinIcon = () => <svg {...iconProps} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>;
-const MediumIcon = () => <svg {...iconProps} fill="currentColor"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>;
-
 const emphasis = [
   'three merged fixes in PyTorch', 'measured performance',
   'right evidence', 'stored telemetry', 'Preview in the browser', 'what a change can affect',
@@ -203,43 +197,17 @@ function External({ href, children, className = '' }) {
   return <a className={className} href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={15} aria-hidden="true" /></a>;
 }
 
-function ProfileRail({ onSearch }) {
-  return <nav className="profile-rail" aria-label="Quick links">
-    <button onClick={onSearch} aria-label="Search portfolio" aria-keyshortcuts="Meta+K Control+K"><Search size={18} aria-hidden="true"/><span>Search</span></button>
-    <a href={github} target="_blank" rel="noreferrer"><GithubIcon/><span>GitHub</span></a>
-    <a href={linkedIn} target="_blank" rel="noreferrer"><LinkedinIcon/><span>LinkedIn</span></a>
-    <a href="https://medium.com/@simplyharsha" target="_blank" rel="noreferrer"><MediumIcon/><span>Medium</span></a>
-    <a href={resume} target="_blank" rel="noreferrer"><FileText size={18} aria-hidden="true"/><span>Résumé</span></a>
-  </nav>;
-}
-
 function Reveal({ children, delay = 0, className = '', as = 'div', id }) {
   const reduce = useReducedMotion();
   const Tag = motion[as];
   return <Tag id={id} className={className} initial={reduce ? false : { opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.55, delay, ease }}>{children}</Tag>;
 }
 
-function CountUp({ to }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  // Start at the real value so the page text (screen readers, link previews,
-  // text-only tools) never reads 0; the count-up runs while the card is still
-  // hidden by its Reveal fade-in.
-  const [n, setN] = useState(to);
-  useEffect(() => {
-    if (!inView || reduce) return undefined;
-    const controls = animate(0, to, { duration: 1.3, ease: 'easeOut', onUpdate: v => setN(Math.round(v)) });
-    return () => controls.stop();
-  }, [inView, to, reduce]);
-  return <span ref={ref}>{n}</span>;
-}
-
 function SectionHead({ eyebrow, title, children }) {
   return <Reveal className="section-head"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div>{children && <p>{children}</p>}</Reveal>;
 }
 
-function Header({ active }) {
+function Header({ active, onSearch }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef(null);
   const { scrollYProgress } = useScroll();
@@ -272,7 +240,10 @@ function Header({ active }) {
         {navItems.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)} className={active === id ? 'active' : ''} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
         <a className="mobile-contact-link" href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
       </nav>
-      <a className="button primary sm header-cta" href="#contact">Contact</a>
+      <div className="header-actions">
+        <button className="header-search" onClick={onSearch} aria-label="Search portfolio" aria-keyshortcuts="Meta+K Control+K"><Search size={16} aria-hidden="true"/><span>Search</span></button>
+        <a className="button primary sm header-cta" href="#contact">Contact</a>
+      </div>
     </div>
   </header><motion.div className="progress" style={{ scaleX: progress, top: headerHeight - 1 }} aria-hidden="true"/></>;
 }
@@ -328,8 +299,7 @@ export default function App() {
   const fade = (delay = 0) => reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay, ease } };
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <Header active={active}/>
-    <ProfileRail onSearch={() => setSearchOpen(true)}/>
+    <Header active={active} onSearch={() => setSearchOpen(true)}/>
     <main id="main">
       <section className="hero wrap" id="top">
         <div className="hero-copy">
@@ -348,17 +318,6 @@ export default function App() {
             <li><MapPin size={16}/>Nashville, TN · open to relocation</li>
           </motion.ul>
         </div>
-        <motion.div className="hero-visual" {...(reduce ? {} : { initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: 0.2, ease } })}>
-          <HeroBlueprint/>
-
-        </motion.div>
-      </section>
-
-      <section className="stats wrap" aria-label="Highlights">
-        <Reveal className="stat"><strong><CountUp to={3}/></strong><span>merged PyTorch fixes (C++ and Python), with regression tests</span></Reveal>
-        <Reveal className="stat" delay={0.06}><strong><CountUp to={112}/></strong><span>outside pull requests reviewed and merged as a project maintainer</span></Reveal>
-        <Reveal className="stat" delay={0.12}><strong>13.7<small>x</small></strong><span>faster book reopen from Proofdesk’s commit-keyed build cache</span></Reveal>
-        <Reveal className="stat" delay={0.18}><strong><CountUp to={20}/></strong><span>crash points where LSM-Tree recovery is tested with SIGKILL</span></Reveal>
       </section>
 
       <section className="section wrap" id="work">
@@ -450,7 +409,7 @@ export default function App() {
       <section className="contact wrap" id="contact" aria-labelledby="contact-title">
         <Reveal className="contact-invitation">
           <div className="contact-message"><p className="eyebrow">The next chapter</p><h2 id="contact-title">Let’s build<br/>something that lasts.</h2><p>I’m looking for a team where I can build useful software, work through hard problems, and keep learning.</p><div className="contact-availability"><span>2027 software engineering roles</span><span>Nashville, TN · open to relocation</span></div></div>
-          <div className="contact-connect"><span className="notebook-label">Start a conversation</span><a className="contact-email" href={`mailto:${email}`}>{email}</a><div className="contact-buttons"><a className="button primary" href={`mailto:${email}`}><Mail size={18}/>Email me</a><a className="button secondary" href={resume} target="_blank" rel="noreferrer"><FileText size={18}/>View résumé</a></div><a className="contact-linkedin" href={linkedIn} target="_blank" rel="noreferrer">Connect on LinkedIn</a></div>
+          <div className="contact-connect"><span className="notebook-label">Start a conversation</span><a className="contact-email" href={`mailto:${email}`}>{email}</a><div className="contact-buttons"><a className="button primary" href={`mailto:${email}`}><Mail size={18}/>Email me</a><a className="button secondary" href={resume} target="_blank" rel="noreferrer"><FileText size={18}/>View résumé</a></div><div className="contact-profiles"><a className="contact-linkedin" href={linkedIn} target="_blank" rel="noreferrer">Connect on LinkedIn</a><a className="contact-linkedin" href={github} target="_blank" rel="noreferrer">GitHub</a></div></div>
         </Reveal>
       </section>
     </main>
