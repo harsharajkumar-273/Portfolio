@@ -1,10 +1,8 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, FileText, GitPullRequest, Mail, MapPin, GraduationCap, BadgeCheck, Search, Menu } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, FileText, GitPullRequest, Mail, MapPin, GraduationCap, BadgeCheck, Menu } from 'lucide-react';
 
 import ProjectChapters from './notebook/ProjectChapters';
-import { buildSearchIndex } from './search/search';
-const SearchDialog = lazy(() => import('./search/SearchDialog'));
 
 const asset = path => `${import.meta.env.BASE_URL}${path}`;
 const resume = asset('Harsha-Raj-Kumar-Resume.pdf');
@@ -207,7 +205,7 @@ function SectionHead({ eyebrow, title, children }) {
   return <Reveal className="section-head"><div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div>{children && <p>{children}</p>}</Reveal>;
 }
 
-function Header({ active, onSearch }) {
+function Header({ active }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef(null);
   const { scrollYProgress } = useScroll();
@@ -241,7 +239,6 @@ function Header({ active, onSearch }) {
         <a className="mobile-contact-link" href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
       </nav>
       <div className="header-actions">
-        <button className="header-search" onClick={onSearch} aria-label="Search portfolio" aria-keyshortcuts="Meta+K Control+K"><Search size={16} aria-hidden="true"/><span>Search</span></button>
         <a className="button primary sm header-cta" href="#contact">Contact</a>
       </div>
     </div>
@@ -251,42 +248,6 @@ function Header({ active, onSearch }) {
 export default function App() {
   const [active, setActive] = useState('');
   const [selectedProject, setSelectedProject] = useState(null);
-  const [searchOpen, setSearchOpen] = useState(() => new URLSearchParams(location.search).has('search'));
-  const searchEntries = useMemo(() => buildSearchIndex({ projects, moreProjects, jobs, contributions, toolkit }), []);
-  function closeSearch() {
-    setSearchOpen(false);
-    const url = new URL(location.href);
-    if (url.searchParams.has('search')) { url.searchParams.delete('search'); history.replaceState(null, '', url); }
-  }
-  function navigateSearch(entry) {
-    closeSearch();
-    requestAnimationFrame(() => {
-      if (entry.projectId) { setSelectedProject(projects.find(project => project.id === entry.projectId)); return; }
-      const node = document.getElementById(entry.target);
-      if (!node) return;
-      const parent = node.closest('details');
-      if (parent) parent.open = true;
-      if (entry.expand) { const details = node.querySelector('details'); if (details) details.open = true; }
-      node.setAttribute('tabindex', '-1');
-      node.scrollIntoView({ block: 'start', behavior: 'instant' });
-      node.focus({ preventScroll: true });
-    });
-  }
-  useEffect(() => {
-    if (searchOpen) return;
-    const url = new URL(location.href);
-    if (url.searchParams.has('search')) { url.searchParams.delete('search'); history.replaceState(null, '', url); }
-  }, [searchOpen]);
-  useEffect(() => {
-    function shortcut(event) {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k' || event.repeat || event.isComposing) return;
-      if (document.querySelector('dialog[open]:not(.portfolio-search)')) return;
-      event.preventDefault();
-      setSearchOpen(value => !value);
-    }
-    document.addEventListener('keydown', shortcut);
-    return () => document.removeEventListener('keydown', shortcut);
-  }, []);
   const reduce = useReducedMotion();
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined;
@@ -299,7 +260,7 @@ export default function App() {
   const fade = (delay = 0) => reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay, ease } };
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <Header active={active} onSearch={() => setSearchOpen(true)}/>
+    <Header active={active}/>
     <main id="main">
       <section className="hero wrap" id="top">
         <div className="hero-copy">
@@ -413,7 +374,6 @@ export default function App() {
         </Reveal>
       </section>
     </main>
-    {searchOpen && <Suspense fallback={null}><SearchDialog entries={searchEntries} onClose={closeSearch} onNavigate={navigateSearch}/></Suspense>}
     <footer className="foot wrap"><span>© {new Date().getFullYear()} Harsha Raj Kumar</span><a href="#top">Back to top ↑</a></footer>
   </>;
 }
