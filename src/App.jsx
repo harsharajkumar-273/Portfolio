@@ -457,7 +457,7 @@ export default function App() {
             <SectionHead eyebrow="Publication" title="Research and credentials"/>
             <Reveal className="pub-stack">
               <External className="pub" href="https://ieeexplore.ieee.org/abstract/document/11399172"><small>IEEE CICT 2025 · CO-AUTHOR</small><strong>Industrial IoT anomaly detection</strong><p>Compared GCN, GAT, and autoencoder approaches.</p></External>
-              <div className="pub static"><small>CERTIFICATION · DEC 2026</small><strong>AWS Certified Solutions Architect – Associate</strong></div>
+              <External className="pub" href="https://www.credly.com/badges/11089f48-9203-40b7-8763-0baf87a189e3"><small>CERTIFICATION · DEC 2026</small><strong>AWS Certified Solutions Architect – Associate</strong></External>
               <External className="pub" href={asset('AWS Certified AI Practitioner.pdf')}><small>CERTIFICATION</small><strong>AWS Certified AI Practitioner</strong></External>
             </Reveal>
           </div>
