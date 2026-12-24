@@ -8,8 +8,7 @@ Live site: https://hashadev.duckdns.org/
 
 A light architecture notebook focused on software engineering, system behavior, and evidence.
 
-- **Portfolio search** opens from the sidebar or with Cmd+K / Ctrl+K. It ranks project titles and technologies, searches experience and contributions, and includes the full text of all writing pages. Featured project results open their project window; other results reveal the matching section or open the article. Writing search content is derived automatically by the Vite plugin, with no search service or runtime API calls.
-- **Persistent profile links** keep GitHub, LinkedIn, Medium, and the résumé available in a desktop sidebar and a mobile bottom dock, including on standalone writing pages. Contact links use `harsharajkumar273@gmail.com`.
+- **Profile links** keep GitHub, LinkedIn, Medium, and the résumé available in a sidebar on standalone writing pages; the home page links them from the hero and contact sections. Contact links use `harsharajkumar273@gmail.com`.
 - **Currently** sits directly before contact and features the small-model voting/bug-localization study and the AI-generated transfer-code failure study, followed by Proofdesk maintenance and a short invitation to share research feedback. Employer project details are kept out of this section. Research plans expand on demand, and status text distinguishes harness validation from model results. Its entries are searchable and link to the corresponding project or role. Edit `currentWork` in `src/App.jsx` when the focus changes.
 - **Viewport-wide reading progress** follows the measured header height independently of sidebar spacing. The contact section highlights availability, email, résumé, and LinkedIn.
 - **Mobile navigation** uses a compact Sections menu with Escape dismissal, preserving screen space above the persistent profile dock.
@@ -26,7 +25,7 @@ No Kafka broker, database, collaborative backend, or RAG service runs inside the
 
 ## Verification
 
-Run `node --test src/search/search.test.js src/assetRecovery.test.js` for search-ranking and stale-asset recovery regressions; deployment runs these checks before the build. An old tab referencing a replaced lazy-loaded asset refreshes once to the latest page, preserving the current route. Persistent failures show a reload action instead of a blank screen.
+Run `node --test src/assetRecovery.test.js` for stale-asset recovery regressions; deployment runs these checks before the build. An old tab referencing a replaced lazy-loaded asset refreshes once to the latest page, preserving the current route. Persistent failures show a reload action instead of a blank screen.
 
 Run the production build, then check desktop and phone layouts. Confirm mobile gallery controls, node selection, trace boundaries, arrow-key tab navigation, persistent project tabs, demo state preservation, Escape/focus restoration, screenshot expansion, and source links. Navigate to a writing page and back without refreshing to check stylesheet restoration. Check that the page has no horizontal overflow; long source lines scroll within their code blocks. Reduced-motion preferences disable entrance and count-up animations.
 
