@@ -11,3 +11,22 @@ th,td { border-color: #d5ddd6; }
 th { background: #f0f5f1; }
 :focus-visible { outline: 3px solid #13734f; outline-offset: 4px; }
 @media (max-width: 600px) { main { width: calc(100% - 24px); margin: 16px auto; padding: 24px 18px 36px; } h1 { font-size: 34px; } }
+
+/* Match the portfolio's Signal palette while keeping long-form reading calm. */
+:root { color-scheme: dark; }
+body { background: #151719; color: #c7c9c7; }
+main { background: #1b1e21; border-color: #303639; border-top-color: #f2b86d; box-shadow: 0 16px 48px #00000020; }
+h1,h2,h3 { color: #f3eee5; }
+a,.category { color: #f2b86d; }
+.byline,.packet-diagram figcaption { color: #a0aaa7; }
+pre { background: #111719; color: #d8e6dc; border-color: #424c4e; }
+th,td { border-color: #424c4e; }
+th { background: #222629; color: #f3eee5; }
+:focus-visible { outline-color: #f2b86d; }
+::selection { background: #f2b86d; color: #20180f; }
+@media print {
+  :root { color-scheme: light; }
+  body,main { background: white; color: #222; box-shadow: none; }
+  h1,h2,h3 { color: #111; }
+  a,.category { color: #694000; }
+}

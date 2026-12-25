@@ -59,7 +59,7 @@ body { background: var(--bg); }
 .hero-actions .text-link:hover { color: var(--accent); }
 .facts { gap: 6px; font-size: 12px; }
 .hero-showcase { position: relative; isolation: isolate; padding: 20px 0; }
-.signal-backdrop { position: absolute; inset: -45px -35px; width: calc(100% + 70px); height: calc(100% + 90px); z-index: -1; pointer-events: none; }
+.signal-backdrop { position: absolute; inset: -45px -24px; width: calc(100% + 48px); height: calc(100% + 90px); z-index: -1; pointer-events: none; }
 .signal-grid { stroke: #aac9c0; stroke-width: .5; opacity: .07; }
 .signal-orbits { stroke: #adcabf; stroke-width: .6; opacity: .13; }
 .signal-track { stroke: #52645e; stroke-width: 1; opacity: .4; }

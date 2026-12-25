@@ -17,3 +17,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .profile-rail :is(a, button) { transition: none; } }
 @media print { .profile-rail { display: none; } body { padding: 0; } }
+
+/* Standalone notes share the Signal navigation surfaces. */
+.profile-rail { background: #1b1e21ed; border-color: #424c4e; box-shadow: 0 8px 28px #00000025; }
+.profile-rail :is(a,button) { color: #c7c9c7; }
+.profile-rail :is(a,button):hover { color: #f2b86d; background: #332b22; }
+.profile-rail :is(a,button):focus-visible { outline-color: #f2b86d; }
