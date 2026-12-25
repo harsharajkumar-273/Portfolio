@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  --bg: #070f13;
+  --surface: #0b1a20;
+  --band: #0d2027;
+  --surface-2: #122932;
+  --ink: #f7f6f1;
+  --body: #beccd1;
+  --muted: #aac0c9;
+  --line: #29404a;
+  --line-strong: #416372;
+  --accent: #8fe8ff;
+  --accent-hover: #bdefff;
+  --accent-soft: #103745;
+  --on-accent: #07151a;
+  --navy: #dcecef;
+  --ok: #83ead1;
+  --warn: #ffc392;
+  --danger: #ff9380;
+  --diagram-bg: #0b2027;
+  --diagram-dot: #345563;
+  --diagram-node: #153039;
+  --diagram-edge: #75a2b2;
+}
+#root main {
+  display: block;
+  margin: 3vh auto;
+  width: min(1100px, 96%);
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.project-dialog-header a {
+  color: var(--accent);
+  font-size: 14px;
+}
+.project-dialog-header h1 {
+  font-size: clamp(23px, 4vw, 38px);
+  letter-spacing: -0.04em;
+}
+#root .project-dialog-body {
+  overflow: visible;
+}
+.walkthrough,
+.architecture-node,
+.evidence-trace select {
+  background: var(--surface);
+}
+.architecture-node.selected {
+  color: var(--on-accent);
+}
+.walkthrough-tabs {
+  overflow: auto;
+}
+.walkthrough-tabs button {
+  white-space: nowrap;
+}
+.project-dialog-header {
+  gap: 10px;
+}
+.project-dialog-header a {
+  white-space: nowrap;
+}
+.walkthrough [hidden] {
+  display: none !important;
+}
+.project-overview,
+.walkthrough-panel {
+  overflow-wrap: anywhere;
+}
