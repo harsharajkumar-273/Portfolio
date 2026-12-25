@@ -107,6 +107,7 @@ const toolkit = [
 ];
 
 const jobs = [
+  { id: 'amplify', date: 'Aug 2026 – Present', role: 'Software Engineering Intern', org: 'Amplify GenAI Innovation Center', text: 'Built Interactive Docs: Word, Excel and PowerPoint editing inside chat, with AI edits shown as diffs for review; 90% of AI edits are accepted. Moved artifact storage to versioned S3 with DynamoDB pointers, lifting the 400 KB item limit, with transactional saves. Built Projects end to end: serverless APIs over 3 DynamoDB tables and a React workspace behind a feature flag. Designed context assembly that sends files whole up to 25k tokens and switches to per-message retrieval beyond that.', links: [] },
   { id: 'math', date: 'Sep 2025 – May 2026', role: 'Software Engineering Intern', org: 'Mathematics Department', text: 'Led Proofdesk, the Y.js collaborative editor a Vanderbilt professor uses to publish Interactive Linear Algebra, now piloted at Duke and Georgia Tech. Added a commit-keyed build cache that cut reopening a book from 18.0 s to 1.3 s (13.7x), and benchmarked 13 build paths with 0 incorrect outputs in 650 runs.', links: [{ href: 'https://proofdesk.duckdns.org/', label: 'Live app' }, { href: `${github}/Proofdesk`, label: 'Source' }] },
   { id: 'beam', date: 'Oct 2025 – Aug 2026', role: 'Research Assistant, Machine Learning', org: 'VU-BEAM Lab', text: 'Implemented contrastive pretraining and supervised fine-tuning in PyTorch, with data loading and augmentation for ultrasound research.', links: [] },
 ];
@@ -183,7 +184,7 @@ const emphasis = [
   'evidence consistency', 'assumed prefill/decode cost model',
   '12,945 acknowledged events', '430 durable events/s',
   'used by a professor', 'A professor uses Proofdesk', 'resolved, probable, and ambiguous',
-  '13.7x', 'Led Proofdesk',
+  'Interactive Docs', '90% of AI edits are accepted', '13.7x', 'Led Proofdesk',
 ];
 
 function Emphasis({ children }) {
@@ -273,11 +274,10 @@ export default function App() {
     <main id="main">
       <section className="hero wrap" id="top">
         <div className="hero-copy">
-          <p className="hero-identity"><span aria-hidden="true">HRK /</span> Harsha Raj Kumar</p>
           <motion.div className="availability" {...fade(0)}><span/>Available for 2027 new-grad roles</motion.div>
-          <motion.h1 {...fade(0.08)}>Software engineer.<br/><span>Solid foundations.<br/>Useful software.</span></motion.h1>
+          <motion.h1 {...fade(0.08)}>Software engineer.<br/><span>Storage, distributed systems and developer tools.</span></motion.h1>
           <a className="hero-evidence" href="#open-source"><GitPullRequest size={19} aria-hidden="true"/><span><strong>3 merged PyTorch fixes</strong><small>C++ and Python · regression tests</small></span></a>
-          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar, a Vanderbilt M.S. Computer Science student graduating in May 2027. I build storage engines, data pipelines and developer tools in <strong>C++, Python, and TypeScript</strong>.</motion.p>
+          <motion.p className="hero-description" {...fade(0.16)}>I’m Harsha Raj Kumar, a Vanderbilt M.S. Computer Science student graduating in May 2027 and a software engineering intern at Vanderbilt’s Amplify GenAI Innovation Center. I build storage engines, data pipelines and developer tools in <strong>C++, Python, and TypeScript</strong>.</motion.p>
           <motion.div className="hero-actions" {...fade(0.24)}>
             <a className="button primary" href="#work">Explore my work</a>
             <a className="button secondary" href={resume} target="_blank" rel="noreferrer"><FileText size={16}/>Résumé</a>

@@ -1,4 +1,3 @@
 /* Load both layers as a native stylesheet, before React initializes. */
 @import './index.css';
 @import './notebook/notebook.css';
-@import './notebook/signals.css';
