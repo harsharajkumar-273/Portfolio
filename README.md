@@ -2,7 +2,7 @@
 
 Single-page React portfolio built with Vite and framer-motion.
 
-Live site: https://hashadev.duckdns.org/
+Live site: [https://harsharajkumar.vercel.app/](https://harsharajkumar.vercel.app/)
 
 ## What's on the page
 
