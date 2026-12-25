@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Harsha Raj Kumar · Software engineering</title>
+    <link rel="canonical" href="https://harsharajkumar.vercel.app/" />
+    <meta property="og:url" content="https://harsharajkumar.vercel.app/" />
+    <meta name="twitter:image" content="https://harsharajkumar.vercel.app/share.png" />
+    <link rel="icon" href="favicon.svg" />
+    <meta
+      name="description"
+      content="Harsha Raj Kumar builds storage engines, distributed systems and developer tools. Explore projects, PyTorch contributions and research."
+    />
+    <meta property="og:title" content="Harsha Raj Kumar · Software engineer" />
+    <meta
+      property="og:description"
+      content="Storage engines, distributed systems and developer tools."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://harsharajkumar.vercel.app/share.png" />
+    <meta property="og:image:alt" content="Harsha Raj Kumar · Software engineer" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:title" content="Harsha Raj Kumar · Software engineer" />
+    <meta
+      name="twitter:description"
+      content="Storage engines, distributed systems and developer tools."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="/assets/index-DKx_J1GP.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-Dezn_h7o.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CaQ_i4--.css">
+  </head>
+  <body id="top">
+    <a class="skip" href="#work">Skip to projects</a>
+    <div id="hrk-edge">
+      <div class="scene">
+        <header class="bar">
+          <div class="logo">
+            <svg viewBox="0 0 42 32" fill="none" stroke="currentColor" stroke-width="4.5">
+              <path d="M3 28 11 4M15 28 23 4M27 28 35 4M7 16H20M31 16 40 28" /></svg
+            ><span>HRK</span>
+          </div>
+          <div class="links">
+            <a target="_blank" rel="noreferrer" href="https://github.com/harsharajkumar-273">GitHub ↗</a
+            ><a target="_blank" rel="noreferrer" href="https://www.linkedin.com/in/harsharajkumar273/"
+              >LinkedIn ↗</a
+            ><a href="#contact">Contact</a>
+          </div>
+        </header>
+        <div class="copy">
+          <div class="meta"><span class="light"></span>Available for 2027 new-grad roles</div>
+          <h1>
+            <span>Harsha</span><span>Raj Kumar<i>.</i></span>
+          </h1>
+          <p>
+            <b>Software engineer.</b> I build storage engines, distributed systems and developer tools. I
+            study how systems recover from failure.
+          </p>
+          <div class="facts">
+            Vanderbilt University · M.S. Computer Science · May 2027<br />Software Engineering Intern at
+            Vanderbilt
+          </div>
+          <a class="torch-link" href="#open-source"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <circle cx="6" cy="5" r="3" />
+              <circle cx="6" cy="19" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="M6 8v8M18 16V9q0-4-4-4h-3m3-3-3 3 3 3" /></svg
+            >3 fixes landed in PyTorch <span>↓</span></a
+          >
+          <div class="actions">
+            <a class="main" href="#work" rel="noreferrer">Explore my work <span>↗</span></a
+            ><a
+              href="https://harsharajkumar.vercel.app/Harsha-Raj-Kumar-Resume.pdf"
+              target="_blank"
+              rel="noreferrer"
+              >Résumé ↗</a
+            >
+          </div>
+        </div>
+        <section class="map" aria-label="Simulated CDN and server cluster">
+          <div class="stage"><canvas aria-hidden="true"></canvas></div>
+          <div class="route" aria-live="polite"></div>
+          <div class="scope" aria-live="polite"></div>
+          <div class="result"></div>
+          <div class="guide">Take the leader offline to watch requests reroute.</div>
+          <div class="tools">
+            <button class="trace">Fail leader</button
+            ><button class="more" aria-expanded="false">More +</button>
+          </div>
+          <div class="extra" hidden>
+            <button class="send">Send request</button><button class="clear">Clear cache</button
+            ><button class="restore">Restore all</button>
+          </div>
+        </section>
+        <footer class="foot">
+          <span class="loc">Nashville, TN &nbsp; / &nbsp; Open to relocation</span>
+          <div class="hint">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+              <circle cx="8" cy="8" r="5" />
+              <path d="M8 0v5m0 6v5M0 8h5m6 0h5" /></svg
+            ><span class="tip"
+              ><span style="color: #84ffca">● Request</span> &nbsp;
+              <span style="color: #ffcc7a">● Response</span></span
+            >
+          </div>
+          <button type="button"><span>Ⅱ</span> Pause</button>
+        </footer>
+      </div>
+    </div>
+
+    <nav aria-label="Page sections">
+      <div class="inner">
+        <a class="brand" href="#top"><span>///</span> Harsha Raj Kumar</a>
+        <div class="jump">
+          <a href="#work">Projects</a><a href="#experience">Experience</a
+          ><a href="#open-source">Open source</a><a href="#research">Research</a
+          ><a href="#writing">Notes</a><a href="#contact">Contact</a>
+        </div>
+      </div>
+      <div class="progress"></div>
+    </nav>
+
+    <main id="main">
+      <div class="wrap highlights" role="group" aria-label="Engineering highlights">
+        <a href="#work/lsm-tree"><b>20</b> Crash points tested in LSM-Tree</a>
+        <a href="https://harsharajkumar.vercel.app/Harsha-Raj-Kumar-Resume.pdf"
+          ><b>112</b> External PRs merged at ELUSOC</a
+        >
+        <a
+          href="https://github.com/harsharajkumar-273/Proofdesk/blob/main/benchmarks/docker_pipeline/README.md"
+          ><b>13.7×</b> Faster book reopening in Proofdesk</a
+        >
+      </div>
+      <section id="work" class="chapter">
+        <div class="wrap">
+          <div data-rise>
+            <div class="eyebrow">01 / Projects</div>
+            <h2>Selected work<span class="accent">.</span></h2>
+          </div>
+          <div class="picker" role="group" aria-label="Choose a project" data-rise>
+            <div class="pick">
+              <button data-name="LSM-Tree" aria-pressed="true" aria-controls="project-copy">
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.6"
+                >
+                  <path d="M3 6 12 2 21 6 12 10Z M3 11 12 15 21 11 M3 16 12 20 21 16" /></svg
+                ><strong>LSM-Tree</strong><small>Storage engine</small></button
+              ><a href="https://github.com/harsharajkumar-273/lsm_tree" aria-label="LSM-Tree on GitHub"
+                >GitHub ↗</a
+              >
+            </div>
+            <div class="pick">
+              <button data-name="Powercut" aria-pressed="false" aria-controls="project-copy">
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.6"
+                >
+                  <path d="M14 2 4 14H11L10 22 20 9H13Z" /></svg
+                ><strong>Powercut</strong><small>Crash consistency</small></button
+              ><a href="https://github.com/harsharajkumar-273/powercut" aria-label="Powercut on GitHub"
+                >GitHub ↗</a
+              >
+            </div>
+            <div class="pick">
+              <button data-name="CodeGraph" aria-pressed="false" aria-controls="project-copy">
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.6"
+                >
+                  <path
+                    d="M5 7V17 M8 13Q18 13 18 7 M5 2a2.5 2.5 0 1 0 .01 5A2.5 2.5 0 1 0 5 2 M5 17a2.5 2.5 0 1 0 .01 5A2.5 2.5 0 1 0 5 17 M18 2a2.5 2.5 0 1 0 .01 5A2.5 2.5 0 1 0 18 2"
+                  /></svg
+                ><strong>CodeGraph</strong><small>Developer tooling</small></button
+              ><a href="https://github.com/harsharajkumar-273/CodeGraph" aria-label="CodeGraph on GitHub"
+                >GitHub ↗</a
+              >
+            </div>
+            <div class="pick">
+              <button data-name="Proofdesk" aria-pressed="false" aria-controls="project-copy">
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.6"
+                >
+                  <path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20" /></svg
+                ><strong>Proofdesk</strong><small>Collaborative editor</small></button
+              ><a href="https://github.com/harsharajkumar-273/Proofdesk" aria-label="Proofdesk on GitHub"
+                >GitHub ↗</a
+              >
+            </div>
+            <div class="pick">
+              <button data-name="PulseStream" aria-pressed="false" aria-controls="project-copy">
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.6"
+                >
+                  <path d="M1 12H6L9 3 14 21 17 12H23" /></svg
+                ><strong>PulseStream</strong><small>Event streaming</small></button
+              ><a
+                href="https://github.com/harsharajkumar-273/PulseStream"
+                aria-label="PulseStream on GitHub"
+                >GitHub ↗</a
+              >
+            </div>
+          </div>
+          <div data-rise>
+            <div class="showcase" aria-live="polite">
+              <article id="project-copy"></article>
+              <figure>
+                <a class="shot" id="demo"></a>
+                <div id="powercut-demo" class="shot" hidden>
+                  <div class="pc-label">
+                    <span>POWERCUT</span><span>4 passed &nbsp; / &nbsp; <b>2 failed</b></span>
+                  </div>
+                  <div class="pc-body">
+                    <div class="pc-title">TinyDB <span>4.8.2</span></div>
+                    <div class="pc-sub">Write a shorter snapshot · 3 records → 2</div>
+                    <div class="points" role="group" aria-label="Recorded crash points">
+                      <button
+                        class="point"
+                        aria-label="Point 1, passed"
+                        aria-pressed="false"
+                        style="--i: 1"
+                      >
+                        <small>01</small><span>✓</span></button
+                      ><button
+                        class="point"
+                        aria-label="Point 2, passed"
+                        aria-pressed="false"
+                        style="--i: 2"
+                      >
+                        <small>02</small><span>✓</span></button
+                      ><button
+                        class="point"
+                        aria-label="Point 3, failed"
+                        aria-pressed="false"
+                        style="--i: 3"
+                      >
+                        <small>03</small><span>×</span></button
+                      ><button
+                        class="point"
+                        aria-label="Point 4, failed"
+                        aria-pressed="false"
+                        style="--i: 4"
+                      >
+                        <small>04</small><span>×</span></button
+                      ><button
+                        class="point"
+                        aria-label="Point 5, passed"
+                        aria-pressed="false"
+                        style="--i: 5"
+                      >
+                        <small>05</small><span>✓</span></button
+                      ><button
+                        class="point"
+                        aria-label="Point 6, passed"
+                        aria-pressed="false"
+                        style="--i: 6"
+                      >
+                        <small>06</small><span>✓</span>
+                      </button>
+                    </div>
+                    <div class="pc-output" aria-live="polite">
+                      <strong></strong>
+                      <div></div>
+                    </div>
+                  </div>
+                </div>
+                <figcaption></figcaption>
+              </figure>
+            </div>
+          </div>
+          <details class="arch">
+            <summary>Explore CodeGraph’s package dependencies</summary>
+            <div class="mini">
+              <div id="hrk-graph2">
+                <section class="map" aria-label="CodeGraph package map">
+                  <div class="stage"><canvas aria-hidden="true"></canvas></div>
+                  <div class="caption">
+                    <a
+                      href="https://github.com/harsharajkumar-273/CodeGraph"
+                      target="_blank"
+                      rel="noreferrer"
+                      >CodeGraph ↗</a
+                    ><span class="scope">Package dependencies</span>
+                  </div>
+                  <div class="result" aria-live="polite"></div>
+                  <button class="trace">What if core changes? →</button>
+                </section>
+
+                <div class="foot"><button type="button">Pause</button></div>
+              </div>
+            </div>
+          </details>
+          <div class="rowlinks" style="font-size: 14px">
+            <a href="https://github.com/harsharajkumar-273/Releasegate">Releasegate ↗</a
+            ><a href="https://github.com/harsharajkumar-273/Satya-">Satya ↗</a
+            ><a href="https://github.com/harsharajkumar-273?tab=repositories"
+              >All public repositories ↗</a
+            >
+          </div>
+        </div>
+      </section>
+      <section id="experience" class="chapter">
+        <div class="wrap split">
+          <div class="intro" data-rise>
+            <div class="eyebrow">02 / Experience</div>
+            <h2>At Vanderbilt<span class="accent">.</span></h2>
+            <p>Nashville, TN · Open to relocation</p>
+            <p class="cert">AWS Certified Solutions Architect – Associate</p>
+            <details id="about">
+              <summary>Education &amp; tools</summary>
+              <p>M.S. Computer Science, Vanderbilt University · May 2027</p>
+              <p>B.Tech. Computer Science, VIT Chennai · May 2025</p>
+              <p>C++, Python, TypeScript, Go, SQL, PyTorch, Kafka, Redis, PostgreSQL and Docker.</p>
+            </details>
+          </div>
+          <div class="jobs">
+            <article data-rise>
+              <time>Aug 2026 — Present</time>
+              <h3>Software Engineering Intern</h3>
+              <div class="org">Amplify GenAI Innovation Center</div>
+              <p>I build full-stack features for Vanderbilt’s generative AI platform.</p>
+              <ul class="amplify">
+                <li>
+                  Built Interactive Docs for editing Word, Excel and PowerPoint files in chat. Users
+                  accepted <strong>90%</strong> of the AI edits shown for review.
+                </li>
+                <li>
+                  Moved artifacts to versioned S3 storage with DynamoDB pointers and transactional saves,
+                  lifting the <strong>400 KB</strong> item limit.
+                </li>
+                <li>
+                  Developed Projects end to end, from serverless APIs across three DynamoDB tables to a
+                  React workspace behind a feature flag.
+                </li>
+                <li>
+                  Designed how files enter the model’s context. Files up to
+                  <strong>25,000 tokens</strong> go in whole. Larger files use per-message retrieval. AI
+                  memory requires owner approval.
+                </li>
+              </ul>
+            </article>
+            <article data-rise>
+              <time>Oct 2025 — Aug 2026</time>
+              <h3>Machine Learning Research Assistant</h3>
+              <div class="org">VU-BEAM Lab</div>
+              <p>
+                I built PyTorch training pipelines for ultrasound research, from data augmentation to
+                contrastive pretraining and supervised fine-tuning.
+              </p>
+            </article>
+            <article data-rise>
+              <time>Sep 2025 — May 2026</time>
+              <h3>Software Engineering Intern</h3>
+              <div class="org">Department of Mathematics</div>
+              <p>
+                I led Proofdesk, a collaborative editor used to publish
+                <em>Interactive Linear Algebra</em>. Caching builds by commit cut book reopening time
+                from 18 seconds to 1.3.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="open-source" class="chapter">
+        <div class="wrap split">
+          <div class="intro" data-rise>
+            <div class="eyebrow">03 / Open source</div>
+            <h2>Inside PyTorch<span class="accent">.</span></h2>
+            <p>
+              Three of my fixes landed in PyTorch. Each started with a case that ordinary inputs missed,
+              from empty tensors to a GPU stream that could wait forever.
+            </p>
+            <div class="commits">
+              <a
+                href="https://github.com/pytorch/pytorch/commit/d6db56f599beb3a4cd0a0430849af01021880d42"
+                >Prevent an async barrier deadlock <small>#202783 ↗</small></a
+              >
+              <a
+                href="https://github.com/pytorch/pytorch/commit/e96d01e48edf389ee8e7e6e9bacfef1888dce711"
+                >Handle empty outputs in all_gather <small>#200585 ↗</small></a
+              >
+              <a
+                href="https://github.com/pytorch/pytorch/commit/f594cadbd10e281c04c0e471b40c3b0569e47c43"
+                >Validate zero-sized dimensions <small>#191092 ↗</small></a
+              >
+            </div>
+          </div>
+          <div class="graphic" data-rise>
+            <div id="hrk-pr">
+              <section class="flow" aria-label="Harsha’s PyTorch pull requests">
+                <div class="overview">
+                  <div class="drawing"><canvas aria-hidden="true"></canvas></div>
+                  <div class="readout"></div>
+                  <div class="metrics"></div>
+                  <button class="fail">Explore pull requests ↗</button>
+                </div>
+                <div class="detail" role="region" aria-label="Pull request details" hidden>
+                  <div class="row">
+                    <span class="state"></span
+                    ><button class="close" aria-label="Back to graph">×</button>
+                  </div>
+                  <h2></h2>
+                  <div class="problem"></div>
+                  <div class="proposal"></div>
+                  <div class="patch" aria-label="Selected lines from the proposed patch"></div>
+                  <div class="row">
+                    <a
+                      class="source"
+                      href="https://github.com/pytorch/pytorch/pull/201758"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >View PR ↗</a
+                    ><a
+                      class="diff"
+                      href="https://github.com/pytorch/pytorch/pull/201758/files"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Full diff ↗</a
+                    >
+                    <div>
+                      <button class="prev" aria-label="Previous pull request">←</button
+                      ><button class="next" aria-label="Next pull request">→</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <div class="foot"><button type="button">Pause</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="research">
+        <div class="wrap">
+          <div data-rise>
+            <div class="eyebrow">04 / Research</div>
+            <h2>AI systems &amp; experiments<span class="accent">.</span></h2>
+          </div>
+          <div class="papers">
+            <article class="paper study" data-rise>
+              <div class="tag">01 &nbsp; / &nbsp; MODEL INFERENCE</div>
+              <h3>Halo rollout optimization</h3>
+              <p>
+                Our team paired a shorter reasoning budget with a low-effort prompt to help Gemma fix
+                more web layouts in less time.
+              </p>
+              <div class="comparison">
+                <div class="metric">Median time per round</div>
+                <div class="compare"><span>Baseline</span><i style="--w: 100%"></i><b>542 s</b></div>
+                <div class="compare"><span>Optimized</span><i style="--w: 51.85%"></i><b>281 s</b></div>
+              </div>
+              <p class="context">
+                32 PixelFix tasks, two rounds per configuration on one H200. Held-out success rose from
+                44% to 69% in this run.
+              </p>
+              <div class="rowlinks">
+                <a
+                  href="https://github.com/harsharajkumar-273/halo-rollout-opt/blob/main/results/bench-v1/REPORT.md"
+                  >Benchmark ↗</a
+                ><a href="https://github.com/harsharajkumar-273/halo-rollout-opt">GitHub ↗</a>
+              </div>
+            </article>
+            <article class="paper study" data-rise style="--delay: 0.08s">
+              <div class="tag">02 &nbsp; / &nbsp; CACHE CONSISTENCY</div>
+              <h3>CACR</h3>
+              <p>
+                CACR reuses a cached answer only when the query still retrieves the same supporting
+                passages after a source changes.
+              </p>
+              <div class="comparison">
+                <div class="metric">Cache hit rate</div>
+                <div class="compare"><span>Document</span><i style="--w: 75.2%"></i><b>75.2%</b></div>
+                <div class="compare"><span>CACR</span><i style="--w: 86.2%"></i><b>86.2%</b></div>
+              </div>
+              <p class="context">
+                Both policies had zero stale hits in a replay of 271 Wikipedia edits using synthetic
+                queries and a deterministic mock model.
+              </p>
+              <div class="rowlinks">
+                <a href="https://github.com/harsharajkumar-273/CACR-Systems-4AI/blob/main/CONSISTENCY.md"
+                  >Cache design ↗</a
+                ><a href="https://github.com/harsharajkumar-273/CACR-Systems-4AI">GitHub ↗</a>
+              </div>
+            </article>
+          </div>
+          <details class="studies">
+            <summary>Ongoing studies · Bug localization and payment failures</summary>
+            <div class="papers current-studies">
+              <article class="paper" data-rise>
+                <div class="tag">03 &nbsp; / &nbsp; SWE-BENCH</div>
+                <h3>Can small models find bugs by voting?</h3>
+                <p>
+                  I’m comparing a single prediction, repeated votes and a keyword baseline on 300 real
+                  GitHub issues. The test is whether each approach can identify a file the human fix
+                  changed.
+                </p>
+                <a data-topic="small-model voting for bug localization">Share a suggestion ↗</a>
+              </article>
+              <article class="paper" data-rise style="--delay: 0.1s">
+                <div class="tag">04 &nbsp; / &nbsp; FAULT INJECTION</div>
+                <h3>What if a transfer crashes after the debit?</h3>
+                <p>
+                  Four of six bugs I planted passed normal tests and failed under simulated faults. Next
+                  I’ll test whether AI-generated transfer code keeps balances correct through retries,
+                  lost messages and crashes.
+                </p>
+                <a data-topic="failure testing for generated transfer code">Share a suggestion ↗</a>
+              </article>
+            </div>
+          </details>
+          <div class="rowlinks">
+            <a href="https://ieeexplore.ieee.org/abstract/document/11399172"
+              >Published work · Industrial IoT anomaly detection, IEEE CICT 2025 ↗</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="chapter" id="writing">
+        <div class="wrap split">
+          <div data-rise>
+            <div class="eyebrow">05 / Notes</div>
+            <h2>System notes<span class="accent">.</span></h2>
+          </div>
+          <div class="posts">
+            <a data-rise href="writing/facebook-memcache/index.html"
+              >How Facebook scaled Memcache <span>↗</span></a
+            >
+            <a data-rise href="writing/discord-message-storage/index.html"
+              >Why Discord coalesced reads before moving to ScyllaDB <span>↗</span></a
+            >
+            <a data-rise href="writing/twitter-snowflake/index.html"
+              >Why Twitter built Snowflake IDs <span>↗</span></a
+            >
+            <div class="rowlinks"><a href="https://medium.com/@simplyharsha">Read on Medium ↗</a></div>
+          </div>
+        </div>
+      </section>
+      <section id="contact">
+        <div class="wrap">
+          <svg class="orbit" viewBox="0 0 640 440" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="halo">
+                <stop stop-color="#217385" stop-opacity=".54" />
+                <stop offset="1" stop-color="#081317" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="320" cy="220" r="292" fill="url(#halo)" />
+            <g stroke="#78dbef" stroke-width=".85" stroke-opacity=".4" id="rings"></g>
+          </svg>
+          <div data-rise>
+            <div class="eyebrow">06 / Contact</div>
+            <h2>Let’s talk<span class="accent">.</span></h2>
+            <p>
+              I’m looking for 2027 software engineering roles. If you work on storage, distributed
+              systems or developer tools, I’d love to hear from you.
+            </p>
+            <a class="mail" href="mailto:harsharajkumar273@gmail.com">harsharajkumar273@gmail.com ↗</a>
+          </div>
+          <div class="footrow">
+            <div class="rowlinks">
+              <a href="https://github.com/harsharajkumar-273">GitHub ↗</a
+              ><a href="https://www.linkedin.com/in/harsharajkumar273/">LinkedIn ↗</a
+              ><a href="https://medium.com/@simplyharsha">Medium ↗</a
+              ><a href="https://harsharajkumar.vercel.app/Harsha-Raj-Kumar-Resume.pdf">Résumé ↗</a>
+            </div>
+            <a href="#top">Back to top ↑</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
