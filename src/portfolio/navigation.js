@@ -1,3 +1,4 @@
+import './contact.js';
 (() => {
   const photos = {};
   photos.codegraph = 'screens/hero-codegraph.webp';
@@ -205,18 +206,6 @@
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
   });
-  const rings = $('#rings');
-  for (let i = 0; i < 22; i++) {
-    let e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-    Object.entries({
-      cx: 320,
-      cy: 220,
-      rx: 246,
-      ry: 54 + i * 3,
-      transform: 'rotate(' + (-49 + i * 4.8) + ' 320 220)',
-    }).forEach(([k, v]) => e.setAttribute(k, v));
-    rings.append(e);
-  }
   const hero = $('#hrk-edge'),
     map = $('#hrk-edge .map'),
     navLinks = all('.jump a'),
@@ -224,7 +213,6 @@
     jobs = $('.jobs'),
     progress = $('.progress'),
     motion = matchMedia('(prefers-reduced-motion: reduce)'),
-    graphic = $('#contact .orbit'),
     copy = $('#hrk-edge .copy');
   const clamp = (x) => Math.max(0, Math.min(1, x));
   let frame = 0,
@@ -258,7 +246,6 @@
       map.style.setProperty('--fade', 1 - clamp((exit - 0.17) * 1.34));
       copy.style.setProperty('--shift', exit * 20 + 'px');
       jobs.style.setProperty('--grow', clamp((h * 0.8 - j.top) / j.height));
-      graphic.style.transform = 'rotate(' + (-24 + clamp((h - offsets[5]) / h) * 45) + 'deg)';
     }
   }
   function schedule() {
@@ -283,7 +270,6 @@
     if (motion.matches) {
       map.removeAttribute('style');
       copy.removeAttribute('style');
-      graphic.removeAttribute('style');
     }
     schedule();
   });

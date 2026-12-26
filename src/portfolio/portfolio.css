@@ -1147,26 +1147,6 @@ main figcaption {
   color: var(--accent);
   font-size: 15px;
 }
-#contact {
-  position: relative;
-  padding: clamp(74px, 9vw, 144px) 0 36px;
-  isolation: isolate;
-  overflow: hidden;
-}
-#contact h2 {
-  font-size: clamp(54px, 8vw, 132px);
-}
-#contact p {
-  max-width: 47ch;
-  margin: 20px 0;
-}
-#contact .mail {
-  display: inline-block;
-  font-size: clamp(18px, 2.4vw, 40px);
-  letter-spacing: -0.042em;
-  color: var(--accent);
-  border-bottom: 1px solid var(--c80eaff66,#80eaff66);
-}
 .footrow {
   margin-top: 64px;
   border-top: 1px solid var(--rule);
@@ -1175,16 +1155,6 @@ main figcaption {
 }
 .footrow .rowlinks {
   margin: 0;
-}
-#contact .orbit {
-  position: absolute;
-  z-index: -1;
-  right: -6%;
-  top: 0;
-  height: 100%;
-  width: 55%;
-  opacity: 0.6;
-  pointer-events: none;
 }
 .motion [data-rise] {
   opacity: 0;
@@ -1236,10 +1206,6 @@ main figcaption {
   }
   .picker button {
     text-align: left;
-  }
-  #contact .orbit {
-    opacity: 0.29;
-    width: 100%;
   }
   #open-source .graphic {
     width: min(100%, 470px);
@@ -2693,12 +2659,6 @@ details.studies {
 #research .wrap > .rowlinks {
   margin-top: 12px;
 }
-#contact {
-  padding: clamp(46px, 5vw, 85px) 0 25px;
-}
-#contact h2 {
-  font-size: clamp(52px, 6vw, 95px);
-}
 .footrow {
   margin-top: 36px;
 }
@@ -2872,3 +2832,83 @@ html[data-mode=dark]{color-scheme:dark;background:#181a19}
 .patchbody a{color:var(--accent)}
 @media(max-width:980px){.lab{grid-template-columns:minmax(0,1fr);gap:22px}.cases{grid-template-columns:repeat(3,1fr);margin:14px 0 5px}.cases button{flex-direction:column;align-items:start;padding:10px}.lab p{max-width:60ch}}
 @media(max-width:580px){.cases{grid-template-columns:1fr;gap:2px}.cases button{flex-direction:row;align-items:center;padding:9px}.track{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.track label{grid-column:1/-1}.track span+span:before{width:7px}.track span{font-size:11px;overflow-wrap:anywhere}.tracebox{padding:12px}.repair{gap:10px}.lab small{font-size:11px}.inputs button{font-size:11px;padding:8px}.repair button{font-size:13px}#apply{padding:0 11px}}
+
+#contact {
+  padding: clamp(56px, 6vw, 96px) 0 26px;
+  text-align: center;
+}
+#contact .availability {
+  font: 12px/1.5 ui-monospace, Menlo, monospace;
+  color: var(--muted);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+#contact .availability::before {
+  content:'';
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#42845a;
+  box-shadow:0 0 0 4px #42845a18;
+}
+[data-mode=dark] #contact .availability::before {
+  background:#a5c8aa;
+  box-shadow:0 0 0 4px #a5c8aa18;
+}
+#contact h2 {
+  margin: 21px auto 16px;
+  font: 545 clamp(44px, 7.35vw, 110px)/1.07 Fraunces, Georgia, serif;
+  font-variation-settings:"opsz" 100,"SOFT" 18;
+  letter-spacing:-.043em;
+}
+#contact h2 span {color:#b45d32}
+[data-mode=dark] #contact h2 span {color:#ecb182}
+#contact .mail {
+  font-size:clamp(18px,2vw,28px);
+  letter-spacing:-.025em;
+  color:var(--accent);
+  background:linear-gradient(currentColor,currentColor) bottom left/0 1px no-repeat;
+  transition:background-size .3s;
+  padding-bottom:3px;
+}
+#contact .mail:is(:hover,:focus-visible) {background-size:100% 1px}
+.contact-actions {display:flex;justify-content:center;gap:10px;margin-top:24px}
+.contact-actions :is(button,a) {
+  display:inline-flex;
+  gap:9px;
+  justify-content:center;
+  align-items:center;
+  padding:0 17px;
+  min-height:44px;
+  font-size:14px;
+  font-weight:500;
+  border-radius:8px;
+  border:1px solid var(--rule);
+  transition:transform .2s,border-color .2s;
+}
+.contact-actions a {
+  background:var(--accent);
+  color:var(--c070f13);
+  border-color:transparent;
+}
+#contact .contact-actions a:hover {color:var(--c070f13)}
+.contact-actions :is(a,button):hover {border-color:var(--accent);transform:translateY(-2px)}
+#copy-email {min-width:132px}
+#copy-email .check,#copy-email.done .sheets {display:none}
+#copy-email.done .check {display:block}
+#copy-email.done {color:var(--accent);border-color:currentColor}
+#contact .footrow {margin-top:clamp(48px,5vw,80px);font-size:14px;color:var(--muted)}
+#contact .rowlinks {gap:10px 22px;font-size:14px}
+#contact .rowlinks a {border:0}
+@media(max-width:600px){
+  #contact .footrow {flex-direction:column;gap:18px}
+  #contact .rowlinks {justify-content:center;gap:12px;font-size:13px}
+  #contact .availability {font-size:11px}
+  .contact-actions :is(button,a) {padding:0 10px;font-size:13px;gap:6px}
+  #copy-email {min-width:115px}
+}
+@media(prefers-reduced-motion:reduce){
+  #contact .contact-actions :is(a,button),#contact .mail {transform:none;transition:none}
+}
