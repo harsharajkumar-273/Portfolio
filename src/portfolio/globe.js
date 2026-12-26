@@ -1,3 +1,4 @@
+import earth from './earth.json';
 (() => {
   const root = document.getElementById('hrk-edge'),
     q = (s) => root.querySelector(s),
@@ -12,71 +13,26 @@
     R = 269,
     X = 360,
     Y = 318,
-    blue = '#8deaff',
-    gold = '#ffc276',
-    red = '#ff9085',
-    white = '#ecfbff';
-  const coast = [
-    [
-      -170, 66, -150, 71, -137, 69, -126, 70, -114, 68, -108, 70, -96, 68, -90, 72, -85, 68, -94, 60,
-      -84, 55, -80, 51, -77, 56, -80, 62, -70, 58, -65, 60, -56, 51, -66, 49, -60, 46, -64, 44, -70, 44,
-      -74, 40, -75, 35, -81, 31, -80, 25, -83, 27, -84, 30, -89, 29, -95, 29, -98, 22, -94, 18, -91, 19,
-      -90, 22, -86, 21, -88, 16, -83, 15, -83, 10, -78, 8, -77, 7, -81, 7, -86, 11, -92, 14, -101, 17,
-      -105, 20, -110, 27, -115, 32, -122, 37, -124, 45, -123, 49, -131, 54, -138, 59, -148, 61, -160, 55,
-      -168, 58,
-    ],
-    [
-      -80, 9, -76, 8, -73, 12, -69, 11, -62, 10, -59, 7, -51, 4, -49, 0, -44, -2, -35, -6, -35, -10, -39,
-      -15, -41, -22, -48, -25, -52, -32, -58, -38, -63, -41, -66, -47, -69, -52, -65, -55, -74, -53, -75,
-      -46, -73, -39, -71, -30, -70, -18, -76, -13, -81, -5, -79, 1,
-    ],
-    [
-      -52, 59, -58, 64, -54, 69, -62, 76, -73, 78, -65, 82, -35, 84, -15, 82, -20, 76, -23, 71, -36, 65,
-      -43, 60,
-    ],
-    [
-      -17, 15, -16, 22, -10, 29, -6, 35, 1, 36, 10, 37, 12, 33, 22, 32, 32, 31, 35, 24, 42, 12, 51, 12,
-      48, 5, 42, -1, 39, -12, 35, -17, 35, -23, 27, -33, 19, -35, 13, -27, 11, -17, 13, -10, 9, 1, 9, 5,
-      1, 5, -6, 4, -11, 7,
-    ],
-    [43, -13, 50, -12, 47, -24, 44, -26, 43, -20],
-    [
-      -9, 36, -9, 43, -2, 44, -5, 48, 1, 50, 8, 54, 12, 55, 14, 53, 20, 55, 27, 59, 30, 60, 25, 62, 24,
-      66, 30, 70, 52, 69, 61, 73, 75, 74, 90, 71, 116, 73, 120, 53, 104, 23, 94, 17, 83, 23, 77, 8, 69,
-      23, 57, 25, 50, 30, 55, 20, 44, 13, 36, 27, 33, 32, 26, 36, 28, 41, 36, 42, 31, 46, 23, 44, 23, 38,
-      20, 37, 16, 44, 12, 45, 18, 40, 16, 38, 9, 44, 4, 43, 0, 40, -3, 36,
-    ],
-    [5, 58, 10, 63, 17, 68, 28, 71, 31, 69, 22, 65, 18, 60, 13, 55, 11, 59],
-    [-6, 50, 1, 51, 0, 54, -3, 56, -3, 59, -7, 58, -5, 54],
-    [-10, 51, -6, 52, -6, 55, -10, 54],
-    [-24, 64, -16, 63, -13, 66, -22, 67],
-    [-85, 22, -80, 23, -74, 20, -78, 20],
-    [-74, 19, -68, 19, -70, 17],
-    [-60, 47, -55, 51, -53, 47],
-    [-81, 72, -67, 63, -62, 67, -77, 76],
-  ];
-  function land(l, b) {
-    return coast.some((p) => {
-      let yes = false;
-      for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2)
-        if (
-          p[i + 1] > b != p[j + 1] > b &&
-          l < ((p[j] - p[i]) * (b - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]
-        )
-          yes = !yes;
-      return yes;
-    });
+    blue = () => (document.documentElement.dataset.mode==='dark'?'#a5c8aa':'#246048'),
+    gold = () => (document.documentElement.dataset.mode==='dark'?'#ecb182':'#a35119'),
+    red = () => (document.documentElement.dataset.mode==='dark'?'#f3977c':'#b32121'),
+    white = () => (document.documentElement.dataset.mode==='dark'?'#ecede8':'#163e31');
+  // Sampled on an equal-distance grid from Natural Earth 1:50m land polygons.
+  const points=[];
+  for(let i=0;i<earth.length;i+=2) {
+    const l=earth[i]*rad/100,b=earth[i+1]*rad/100;
+    points.push([sin(l)*cos(b),sin(b),cos(l)*cos(b),.61+.38*sin(i*31.92)]);
   }
-  const points = [];
-  for (let b = -67; b < 84; b += 1.39)
-    for (let l = -153; l < 100; l += 1.39 / cos(b * rad))
-      if (land(l, b))
-        points.push([
-          sin(l * rad) * cos(b * rad),
-          sin(b * rad),
-          cos(l * rad) * cos(b * rad),
-          0.61 + 0.38 * sin(l * 47 + b * 91),
-        ]);
+  let yaw=0,pitch=0,drag=null,spin=0,tilt=0,returning=false;
+  const reset=q('.home-view');
+  const clampPitch=a=>max(-104,min(76,a));
+  function home(){
+    spin=tilt=px=py=0;
+    returning=true;
+    yaw=((yaw+180)%360+360)%360-180;
+    if(paused){yaw=pitch=x=y=0;returning=false;draw()}
+  }
+  reset.onclick=home;
   let time = 0,
     leader = 0,
     candidate = -1,
@@ -117,8 +73,8 @@
     };
     return { name, btn, s, l: l * rad, b: b * rad, up: true };
   });
-  const mint = '#84ffca',
-    purple = '#deb3ff',
+  const mint = () => (document.documentElement.dataset.mode==='dark'?'#ecb182':'#c45014'),
+    purple = () => (document.documentElement.dataset.mode==='dark'?'#f2c48c':'#793a5c'),
     online = () => cities.filter((n) => n.up).length;
   let edge = 1,
     traffic = [],
@@ -131,6 +87,7 @@
     ['São Paulo', -46.6, -23.5],
     ['San Juan', -66.1, 18.5],
     ['Dakar', -17.4, 14.7],
+    ['Tokyo',139.7,35.7],['Singapore',103.8,1.3],['Sydney',151.2,-33.9],['Honolulu',-157.8,21.3],['Mumbai',72.9,19.1],
   ].map(([name, l, b], i) => {
     const btn = document.createElement('button'),
       s = document.createElement('span');
@@ -315,27 +272,35 @@
     if (leader >= 0 && time - lastElection >= 4 && time - lastElection - dt < 4) report();
   }
   function place(n, project) {
-    [n.x, n.y] = project(n.l, n.b);
+    [n.x,n.y,n.z]=project(n.l,n.b);
+    n.front=n.z>.045;
+    if(n.btn.hidden===n.front)n.btn.hidden=!n.front;
+    if(!n.front)return;
     n.btn.style.transform =
       'translate3d(' + ((n.x * viewW) / 720 - 22) + 'px,' + ((n.y * viewH) / 643 - 22) + 'px,0)';
   }
   let viewW = 0,
     viewH = 0;
   function route(a, b, bend) {
-    const dx = b.x - a.x,
-      dy = b.y - a.y,
-      len = max(1, Math.hypot(dx, dy)),
-      height = min(84, len * 0.225) * bend;
-    const u = (-dy / len) * height,
-      v = (dx / len) * height;
-    return (f) => {
-      const c = 4 * f * (1 - f);
-      return [a.x + dx * f + u * c, a.y + dy * f + v * c];
+    const x1=(a.x-X)/R,y1=(a.y-Y)/R,x2=(b.x-X)/R,y2=(b.y-Y)/R;
+    const theta=Math.acos(max(-1,min(1,x1*x2+y1*y2+a.z*b.z)));
+    const scale=1/max(.00001,sin(theta));
+    return f=>{
+      const u=sin(theta*(1-f))*scale,v=sin(theta*f)*scale;
+      const z=a.z*u+b.z*v;
+      const h=1+sin(PI*f)*min(.12,theta*.095)*Math.abs(bend);
+      return [X+R*(x1*u+x2*v)*h,Y+R*(y1*u+y2*v)*h,z];
     };
   }
   function wire(path, c, alpha, w) {
     g.beginPath();
-    for (let j = 0; j <= 40; j++) g.lineTo(...path(j / 40));
+    let on=false;
+    for(let j=0;j<=54;j++){
+      const [x,y,z]=path(j/54);
+      if(z<=0){on=false;continue}
+      if(on)g.lineTo(x,y);else g.moveTo(x,y);
+      on=true
+    }
     g.strokeStyle = c;
     g.globalAlpha = alpha;
     g.lineWidth = w;
@@ -347,25 +312,25 @@
     const loc = (s) => path(back ? 1 - motion(s) : motion(s));
     const k = min(1, f * 10, (1 - f) * 10);
     g.lineCap = 'round';
-    let a = loc(f);
+    let a = loc(f); if(a[2]<=0)return;
     for (let j = 1; j <= 26; j++) {
       let u = f - j * 0.0075;
       if (u < 0) break;
       const b = loc(u),
-        r = 1 - j / 27;
+        r = 1 - j / 27; if(b[2]<=0)break;
       g.beginPath();
       g.moveTo(...a);
       g.lineTo(...b);
       g.globalAlpha = (0.12 + 0.86 * r) * k;
       g.strokeStyle = color;
-      g.lineWidth = 1 + 7 * r * r;
+      g.lineWidth = 1.2 + 9 * r * r;
       g.stroke();
       a = b;
     }
     const [cx, cy] = loc(f);
-    glow(cx, cy, 32, color, 0.92 * k);
-    dot(cx, cy, 8.7, color, 0.92 * k);
-    dot(cx, cy, 5.7, white, k);
+    glow(cx, cy, 26, color, 0.64 * k);
+    dot(cx, cy, 10.2, color, 1 * k);
+    dot(cx, cy, 4.4, "#fffaf0", k);
     g.lineCap = 'butt';
   }
   function drawTraffic(project) {
@@ -378,29 +343,29 @@
     const paths = [leg(edge, -1)];
     if (leader >= 0) paths.push(leg(edge, leader));
     for (const path of paths) {
-      wire(path, '#02121a', 0.65, 5);
-      wire(path, mint, 0.53, 2);
+      wire(path, (document.documentElement.dataset.mode==='dark'?'#181a19':'#fcfcf7'), 0.65, 5);
+      wire(path, mint(), 0.78, 2.6);
     }
     for (const p of traffic) {
       if (p.stage === 4) {
         const a = places[p.edge];
-        ring(a.x, a.y, 24 + 5 * sin(time * 3.5), gold, 0.62, 2);
+        if(a.front)ring(a.x, a.y, 24 + 5 * sin(time * 3.5), gold(), 0.62, 2);
         continue;
       }
       const first = p.stage === 0 || p.stage === 3,
         path = leg(p.edge, first ? -1 : p.target),
         reverse = p.stage >= 2,
         f = p.age / (first ? 1.23 : 1.85),
-        color = reverse ? '#ffcc7a' : mint;
+        color = reverse ? (document.documentElement.dataset.mode==='dark'?'#b4dbba':'#146344') : mint();
       if (p.edge !== edge) wire(path, color, 0.3, 1.8);
       comet(path, f, color, reverse);
     }
-    places.forEach(({ x, y, warm }, i) => {
-      let c = i === 0 ? white : i === edge ? mint : blue,
+    places.forEach(({ x, y, warm,front }, i) => { if(!front)return;
+      let c = i === 0 ? white() : i === edge ? mint() : blue(),
         r = i === 0 ? 21 : i === edge ? 15 : 9;
       glow(x, y, 29, c, 0.45);
       if (!i) {
-        dot(x, y, r, '#091a28', 1);
+        dot(x, y, r, (document.documentElement.dataset.mode==='dark'?'#202321':'#fffaf0'), 1);
         ring(x, y, r, c, 1, 2);
         dot(x, y - 6, 6, c, 1);
         g.beginPath();
@@ -413,12 +378,12 @@
         g.translate(x, y);
         g.rotate(PI / 4);
         g.globalAlpha = 1;
-        g.fillStyle = '#051d2a';
+        g.fillStyle = (document.documentElement.dataset.mode==='dark'?'#202321':'#fffaf0');
         g.strokeStyle = c;
         g.lineWidth = 3;
         g.fillRect(-r * 0.75, -r * 0.75, r * 1.5, r * 1.5);
         g.strokeRect(-r * 0.75, -r * 0.75, r * 1.5, r * 1.5);
-        if (warm) dot(0, 0, 5, mint, 1);
+        if (warm) dot(0, 0, 5, mint(), 1);
         g.restore();
       }
     });
@@ -439,6 +404,7 @@
     g.stroke();
   }
   function glow(a, b, r, c, f) {
+    if(document.documentElement.dataset.mode==='dark'){if(r>300)return; f*=.32;r*=.77}
     let grad = g.createRadialGradient(a, b, 0, a, b, r);
     grad.addColorStop(0, c);
     grad.addColorStop(1, c + '00');
@@ -446,11 +412,12 @@
     g.fillStyle = grad;
     g.fillRect(a - r, b - r, 2 * r, 2 * r);
   }
+  window.addEventListener('themechange',()=>draw());
   function draw() {
     if (!canvas.width) return;
     g.clearRect(0, 0, 720, 643);
-    const lon = (-32 + 4.5 * sin(time * 0.21) + 10 * x) * rad,
-      lat = (14 + 2 * cos(time * 0.16) - 6 * y) * rad,
+    const lon = (-32 + yaw + 2 * sin(time * 0.21) + 5 * x) * rad,
+      lat = max(-90,min(90,14+pitch+1.5*cos(time*.16)-3*y)) * rad,
       cl = cos(lon),
       sl = sin(lon),
       cc = cos(lat),
@@ -458,26 +425,26 @@
     function project(l, b) {
       let u = cos(b) * sin(l - lon),
         v = cos(b) * cos(l - lon);
-      return [X + R * u, Y - R * (sin(b) * cc - v * ss)];
+      return [X + R * u, Y - R * (sin(b) * cc - v * ss),sin(b)*ss+v*cc];
     }
-    glow(X, Y, 319, '#4fb3ce', 0.19);
+    glow(X, Y, 319, (document.documentElement.dataset.mode==='dark'?'#667e6b':'#96b39d'), 0.19);
     const ocean = g.createRadialGradient(228, 153, 23, X, Y, R);
-    ocean.addColorStop(0, '#143743');
-    ocean.addColorStop(0.63, '#09232e');
-    ocean.addColorStop(0.89, '#06161e');
-    ocean.addColorStop(0.98, '#102c36');
-    ocean.addColorStop(1, '#1b4350');
+    ocean.addColorStop(0, (document.documentElement.dataset.mode==='dark'?'#40554a':'#fffffc'));
+    ocean.addColorStop(0.63, (document.documentElement.dataset.mode==='dark'?'#2e3b34':'#e6eee4'));
+    ocean.addColorStop(0.89, (document.documentElement.dataset.mode==='dark'?'#1e2722':'#cadacb'));
+    ocean.addColorStop(0.98, (document.documentElement.dataset.mode==='dark'?'#2e3b34':'#96b19e'));
+    ocean.addColorStop(1, (document.documentElement.dataset.mode==='dark'?'#667e6b':'#357058'));
     dot(X, Y, R, ocean, 1);
-    ring(X, Y, R, blue, 0.36, 1.5);
+    ring(X, Y, R, blue(), 0.36, 1.5);
     g.save();
     g.translate(X, Y);
     g.lineWidth = 1;
-    g.strokeStyle = blue;
+    g.strokeStyle = blue();
     g.globalAlpha = 0.115;
     for (let b = -75; b <= 75; b += 15) {
       g.beginPath();
       let on = false;
-      for (let l = -150; l <= 100; l += 2) {
+      for (let l = -180; l <= 180; l += 2) {
         if (sin(b * rad) * ss + cos(b * rad) * cos(l * rad - lon) * cc <= 0) {
           on = false;
           continue;
@@ -489,7 +456,7 @@
       }
       g.stroke();
     }
-    for (let l = -135; l < 90; l += 15) {
+    for (let l = -180; l < 180; l += 15) {
       g.beginPath();
       let on = false;
       for (let b = -89; b < 90; b += 2) {
@@ -505,7 +472,7 @@
       g.stroke();
     }
     g.restore();
-    g.fillStyle = '#89ccdb';
+    g.fillStyle = (document.documentElement.dataset.mode==='dark'?'#b4ceac':'#205d40');
     for (const [u, v, w, f] of points) {
       let z = u * sl + w * cl,
         k = z * cc + v * ss;
@@ -523,24 +490,24 @@
         if (i === id || !n.up) return;
         let path = route(cities[id], n, -0.8),
           normal = phase === 'steady';
-        let c = normal ? blue : phase === 'vote' ? purple : gold;
-        wire(path, c, normal ? (hot === i ? 0.64 : 0.26) : 0.7, normal ? 1.25 : 2.1);
+        let c = normal ? blue() : phase === 'vote' ? purple() : gold();
+        wire(path, c, normal ? (hot === i ? 0.86 : 0.47) : 0.7, normal ? 1.7 : 2.1);
         let u = normal ? ((time - since) * 0.38 + i * 0.18) % 1 : min(1, time - since);
         if (normal) {
-          const [a, b] = path(u);
+          const [a,b,z] = path(u);if(z<=0)return;
           dot(a, b, 2.8, c, 0.76 * sin(PI * u));
         } else comet(path, u, c, phase === 'reply');
       });
     drawTraffic(project);
     cities.forEach((n, i) => {
-      let c = !n.up ? red : leader === i ? gold : candidate === i ? purple : blue;
+      if(!n.front)return;let c = !n.up ? red() : leader === i ? gold() : candidate === i ? purple() : blue();
       const r = i === hot ? 13 : i === leader || i === candidate ? 11 : 8;
       glow(n.x, n.y, 31, c, i === leader ? 0.63 : 0.28);
       if (i === leader || i === hot || i === candidate) {
         let p = (time * 0.44 + i * 0.17) % 1;
         ring(n.x, n.y, r + 24 * p, c, 0.62 * (1 - p), 1.7);
       }
-      dot(n.x, n.y, r, '#06111a', 1);
+      dot(n.x, n.y, r, (document.documentElement.dataset.mode==='dark'?'#181a19':'#fffaf0'), 1);
       ring(n.x, n.y, r, c, 1, 2.25);
       if (n.up) dot(n.x, n.y, r * 0.5, c, 1);
       else {
@@ -567,6 +534,14 @@
     const dt = max(0, min(0.08, (now - prev) / 1000));
     prev = now;
     time += dt;
+    if(returning){
+      const ease=Math.exp(-8*dt);
+      yaw*=ease;pitch*=ease;
+      if(Math.abs(yaw)+Math.abs(pitch)<.04){yaw=pitch=0;returning=false}
+    }else if(!drag){
+      yaw+=spin*dt;pitch=clampPitch(pitch+tilt*dt);
+      spin*=Math.exp(-5.7*dt);tilt*=Math.exp(-5.7*dt);
+    }
     const rate = 9,
       decay = Math.exp(-rate * dt);
     const ax = vx + rate * (x - px),
@@ -614,11 +589,44 @@
     paused = e.matches;
     play();
   });
-  stage.onpointermove = (e) => {
-    let r = stage.getBoundingClientRect();
-    px = (2 * (e.clientX - r.left)) / r.width - 1;
-    py = (2 * (e.clientY - r.top)) / r.height - 1;
+  const surface=q('canvas');
+  surface.onpointerdown=e=>{
+    if(e.button!==0||drag)return;
+    surface.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};
+    returning=false;spin=tilt=px=py=0;
+    surface.classList.add('held');
   };
+  stage.onpointermove=e=>{
+    const r=stage.getBoundingClientRect();
+    if(drag){
+      if(drag.id!==e.pointerId)return;
+      const dt=max(8,e.timeStamp-drag.t);
+      const dx=(drag.x-e.clientX)*178/r.width,dy=(e.clientY-drag.y)*152/r.height;
+      yaw+=dx;pitch=clampPitch(pitch+dy);
+      spin=spin*.55+.45*max(-260,min(260,dx*1000/dt));
+      tilt=tilt*.55+.45*max(-165,min(165,dy*1000/dt));
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};
+      if(paused)draw();
+    }else if(e.pointerType==='mouse'&&!returning){
+      px=2*(e.clientX-r.left)/r.width-1;py=2*(e.clientY-r.top)/r.height-1;
+    }
+  };
+  surface.onlostpointercapture=surface.onpointerup=surface.onpointercancel=e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(paused||e.timeStamp-drag.t>80||e.type==='pointercancel')spin=tilt=0;
+    drag=null;surface.classList.remove('held');
+  };
+  surface.onkeydown=e=>{
+    if(e.key==='Home'){e.preventDefault();home();return}
+    if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();spin=tilt=0;returning=false;
+    const step=e.shiftKey?45:15;
+    yaw+=step*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+    pitch=clampPitch(pitch+step*((e.key==='ArrowUp')-(e.key==='ArrowDown')));
+    draw()
+  };
+  action.addEventListener('click',()=>{if(Math.abs(yaw)+Math.abs(pitch)>18)home()});
   stage.onpointerleave = () => {
     px = py = 0;
   };

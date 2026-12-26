@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <head>
+  <head><script>try{if(localStorage.getItem('atlas-mode')==='dark')document.documentElement.dataset.mode='dark'}catch{}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Harsha Raj Kumar · Software engineering</title>
@@ -44,7 +44,7 @@
             <a target="_blank" rel="noreferrer" href="https://github.com/harsharajkumar-273">GitHub ↗</a
             ><a target="_blank" rel="noreferrer" href="https://www.linkedin.com/in/harsharajkumar273/"
               >LinkedIn ↗</a
-            ><a href="#contact">Contact</a>
+            ><a href="#contact">Contact</a><button class="theme" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="1.65"><path class="moon" d="M21 14A9 9 0 0 1 10 3 9.2 9.2 0 1 0 21 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M20 4l-3 3M7 17l-3 3"/></g></svg></button>
           </div>
         </header>
         <div class="copy">
@@ -87,8 +87,8 @@
           </div>
         </div>
         <section class="map" aria-label="Simulated CDN and server cluster">
-          <div class="stage"><canvas aria-hidden="true"></canvas></div>
-          <div class="route" aria-live="polite"></div>
+          <div class="stage"><canvas tabindex="0" aria-label="Rotate the world with the arrow keys. Home returns to the network."></canvas></div>
+          <div class="orbit-controls"><span>Drag to rotate</span><button class="home-view" aria-label="Reset globe view">↺ Reset view</button></div><div class="route" aria-live="polite"></div>
           <div class="scope" aria-live="polite"></div>
           <div class="result"></div>
           <div class="guide">Take the leader offline to watch requests reroute.</div>
@@ -108,8 +108,8 @@
               <circle cx="8" cy="8" r="5" />
               <path d="M8 0v5m0 6v5M0 8h5m6 0h5" /></svg
             ><span class="tip"
-              ><span style="color: #84ffca">● Request</span> &nbsp;
-              <span style="color: #ffcc7a">● Response</span></span
+              ><span class="request">● Request</span> &nbsp;
+              <span class="response">● Response</span></span
             >
           </div>
           <button type="button"><span>Ⅱ</span> Pause</button>
@@ -408,70 +408,31 @@
         </div>
       </section>
       <section id="open-source" class="chapter">
-        <div class="wrap split">
-          <div class="intro" data-rise>
+        <div class="wrap lab">
+          <div data-rise>
             <div class="eyebrow">03 / Open source</div>
             <h2>Inside PyTorch<span class="accent">.</span></h2>
-            <p>
-              Three of my fixes landed in PyTorch. Each started with a case that ordinary inputs missed,
-              from empty tensors to a GPU stream that could wait forever.
-            </p>
-            <div class="commits">
-              <a
-                href="https://github.com/pytorch/pytorch/commit/d6db56f599beb3a4cd0a0430849af01021880d42"
-                >Prevent an async barrier deadlock <small>#202783 ↗</small></a
-              >
-              <a
-                href="https://github.com/pytorch/pytorch/commit/e96d01e48edf389ee8e7e6e9bacfef1888dce711"
-                >Handle empty outputs in all_gather <small>#200585 ↗</small></a
-              >
-              <a
-                href="https://github.com/pytorch/pytorch/commit/f594cadbd10e281c04c0e471b40c3b0569e47c43"
-                >Validate zero-sized dimensions <small>#191092 ↗</small></a
-              >
+            <p>Three fixes I landed in PyTorch. Try each failure, then apply the patch to see what changes.</p>
+            <div class="cases" role="group" aria-label="Choose a PyTorch fix">
+              <button aria-pressed="true"><span>Async barrier</span><small>#202783</small></button>
+              <button aria-pressed="false"><span>Empty tensors</span><small>#200585</small></button>
+              <button aria-pressed="false"><span>Zero dimensions</span><small>#191092</small></button>
             </div>
+            <a class="allpr" href="https://github.com/pytorch/pytorch/pulls?q=is%3Apr+author%3Aharsharajkumar-273">All my PyTorch pull requests ↗</a>
           </div>
-          <div class="graphic" data-rise>
-            <div id="hrk-pr">
-              <section class="flow" aria-label="Harsha’s PyTorch pull requests">
-                <div class="overview">
-                  <div class="drawing"><canvas aria-hidden="true"></canvas></div>
-                  <div class="readout"></div>
-                  <div class="metrics"></div>
-                  <button class="fail">Explore pull requests ↗</button>
-                </div>
-                <div class="detail" role="region" aria-label="Pull request details" hidden>
-                  <div class="row">
-                    <span class="state"></span
-                    ><button class="close" aria-label="Back to graph">×</button>
-                  </div>
-                  <h2></h2>
-                  <div class="problem"></div>
-                  <div class="proposal"></div>
-                  <div class="patch" aria-label="Selected lines from the proposed patch"></div>
-                  <div class="row">
-                    <a
-                      class="source"
-                      href="https://github.com/pytorch/pytorch/pull/201758"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >View PR ↗</a
-                    ><a
-                      class="diff"
-                      href="https://github.com/pytorch/pytorch/pull/201758/files"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >Full diff ↗</a
-                    >
-                    <div>
-                      <button class="prev" aria-label="Previous pull request">←</button
-                      ><button class="next" aria-label="Next pull request">→</button>
-                    </div>
-                  </div>
-                </div>
-              </section>
-              <div class="foot"><button type="button">Pause</button></div>
+          <div class="bench" data-rise>
+            <div class="benchbar"><span class="component"></span><a id="pull" target="_blank" rel="noreferrer"></a></div>
+            <div class="labbody">
+              <h3 id="question"></h3>
+              <div class="inputs" role="group" aria-label="Choose a test input"></div>
+              <div class="tracebox" aria-label="Illustrative execution trace"></div>
+              <div class="verdict" aria-live="polite" aria-atomic="true"></div>
+              <div class="repair"><button id="apply"></button><button id="replay">↻ Replay</button><small>Simulation</small></div>
             </div>
+            <details class="changes">
+              <summary>View code changes</summary>
+              <div class="patchbody"></div>
+            </details>
           </div>
         </div>
       </section>
@@ -585,12 +546,12 @@
           <svg class="orbit" viewBox="0 0 640 440" fill="none" aria-hidden="true">
             <defs>
               <radialGradient id="halo">
-                <stop stop-color="#217385" stop-opacity=".54" />
-                <stop offset="1" stop-color="#081317" stop-opacity="0" />
+                <stop stop-color="#316a49" stop-opacity=".54" />
+                <stop offset="1" stop-color="#0e2119" stop-opacity="0" />
               </radialGradient>
             </defs>
             <circle cx="320" cy="220" r="292" fill="url(#halo)" />
-            <g stroke="#78dbef" stroke-width=".85" stroke-opacity=".4" id="rings"></g>
+            <g stroke="#98b699" stroke-width=".85" stroke-opacity=".4" id="rings"></g>
           </svg>
           <div data-rise>
             <div class="eyebrow">06 / Contact</div>

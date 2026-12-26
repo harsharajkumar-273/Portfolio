@@ -1,26 +1,26 @@
 :root {
   color-scheme: dark;
-  --bg: #070f13;
-  --surface: #0b1a20;
-  --band: #0d2027;
-  --surface-2: #122932;
-  --ink: #f7f6f1;
-  --body: #beccd1;
-  --muted: #aac0c9;
-  --line: #29404a;
-  --line-strong: #416372;
-  --accent: #8fe8ff;
-  --accent-hover: #bdefff;
-  --accent-soft: #103745;
-  --on-accent: #07151a;
-  --navy: #dcecef;
-  --ok: #83ead1;
-  --warn: #ffc392;
-  --danger: #ff9380;
-  --diagram-bg: #0b2027;
-  --diagram-dot: #345563;
-  --diagram-node: #153039;
-  --diagram-edge: #75a2b2;
+  --bg: var(--c070f13,#070f13);
+  --surface: var(--c0b1a20,#0b1a20);
+  --band: var(--c0d2027,#0d2027);
+  --surface-2: var(--c122932,#122932);
+  --ink: var(--cf7f6f1,#f7f6f1);
+  --body: var(--cbeccd1,#beccd1);
+  --muted: var(--caac0c9,#aac0c9);
+  --line: var(--c29404a,#29404a);
+  --line-strong: var(--c416372,#416372);
+  --accent: var(--c8fe8ff,#8fe8ff);
+  --accent-hover: var(--cbdefff,#bdefff);
+  --accent-soft: var(--c103745,#103745);
+  --on-accent: var(--c07151a,#07151a);
+  --navy: var(--cdcecef,#dcecef);
+  --ok: var(--c83ead1,#83ead1);
+  --warn: var(--cffc392,#ffc392);
+  --danger: var(--cff9380,#ff9380);
+  --diagram-bg: var(--c0b2027,#0b2027);
+  --diagram-dot: var(--c345563,#345563);
+  --diagram-node: var(--c153039,#153039);
+  --diagram-edge: var(--c75a2b2,#75a2b2);
 }
 #root main {
   display: block;
@@ -68,3 +68,8 @@
 .walkthrough-panel {
   overflow-wrap: anywhere;
 }
+
+:root:not([data-mode=dark]){--c070f13:#f8f7f2;--c0b1a20:#f8f7f2;--c0d2027:#f8f7f2;--c122932:#e9eee6;--cf7f6f1:#172e25;--cbeccd1:#44594b;--caac0c9:#44594b;--c29404a:#e9eee6;--c416372:#638a71;--c8fe8ff:#216147;--cbdefff:#192e24;--c103745:#e9eee6;--c07151a:#f8f7f2;--cdcecef:#192e24;--c83ead1:#205d42;--cffc392:#205d42;--cff9380:#205d42;--c0b2027:#f8f7f2;--c345563:#638a71;--c153039:#e9eee6;--c75a2b2:#44594b;}
+html:not([data-mode=dark]){color-scheme:light;--on-accent:white;--accent:#245c41;--bg:#f8f7f2;--surface:#fcfbf7;--line:#c6d4c7;--line-strong:#809f87}
+
+:root[data-mode=dark]{--c070f13:#181a19;--c07151a:#181a19;--c0b1a20:#181a19;--c0b2027:#202321;--c0d2027:#202321;--c103745:#272c29;--c122932:#272c29;--c153039:#272c29;--c29404a:#445049;--c345563:#445049;--c416372:#859488;--c75a2b2:#bcc6bf;--c83ead1:#a5c8aa;--c8fe8ff:#a5c8aa;--caac0c9:#bcc6bf;--cbdefff:#ecede8;--cbeccd1:#bcc6bf;--cdcecef:#ecede8;--cf7f6f1:#ecede8;--cff9380:#ff9380;--cffc392:#ffd399;}

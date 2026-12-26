@@ -7,10 +7,10 @@
     trace = q('.trace'),
     pause = q('.foot button');
   const { sin, cos, min, max, PI } = Math,
-    ice = '#eafaff',
-    mint = '#83ffcf',
-    violet = '#b3a0ff',
-    blue = '#829cff';
+    ice = () => (document.documentElement.dataset.mode==='dark'?'#ecede8':'#192e24'),
+    mint = () => (document.documentElement.dataset.mode==='dark'?'#a5c8aa':'#216147'),
+    violet = () => (document.documentElement.dataset.mode==='dark'?'#ecb182':'#98421a'),
+    blue = () => (document.documentElement.dataset.mode==='dark'?'#a5c8aa':'#416456');
   let t = 0,
     start = 0,
     x = 0,
@@ -125,7 +125,7 @@
     g.scale(1, 0.75);
     g.lineJoin = 'round';
     g.lineCap = 'round';
-    let l = (...p) => line(p, ice, 4);
+    let l = (...p) => line(p, ice(), 4);
     if (i === 0) {
       l([-23, -8], [0, -22], [23, -8], [0, 6], [-23, -8]);
       for (let h of [2, 12]) l([-23, h], [0, h + 13], [23, h]);
@@ -142,8 +142,8 @@
         [0, -16],
         [20, 10],
       ]) {
-        dot(a, b, 7, ice);
-        dot(a, b, 3, '#162647');
+        dot(a, b, 7, ice());
+        dot(a, b, 3, (document.documentElement.dataset.mode==='dark'?'#272c29':'#e9eee6'));
       }
     }
     if (i === 3) {
@@ -154,7 +154,7 @@
         [22, -15],
         [0, 18],
       ])
-        dot(a, b, 6, ice);
+        dot(a, b, 6, ice());
     }
     if (i === 4) {
       l([-23, -14], [-7, 0], [-23, 14]);
@@ -163,14 +163,14 @@
     if (i === 5) {
       l([-23, -17], [23, -17], [23, 17], [-23, 17], [-23, -17]);
       l([-22, -5], [22, -5]);
-      dot(-16, -11, 2, ice);
+      dot(-16, -11, 2, ice());
     }
     g.restore();
   }
   function chip(n, i) {
     const focus = pick === i || hot === i,
       dim = pick >= 0 && depth[i] == null && !focus,
-      c = focus || i === 0 || depth[i] === 1 ? mint : depth[i] > 1 ? violet : blue;
+      c = focus || i === 0 || depth[i] === 1 ? mint() : depth[i] > 1 ? violet() : blue();
     const pulse =
       pick >= 0 && depth[i] != null && !paused
         ? max(0, 1 - Math.abs(t - start - depth[i] * 0.78 - 0.06) * 2)
@@ -198,7 +198,7 @@
           [0, v + 43],
           [-70, v + 7],
         ],
-        dim ? '#141a37' : '#192862',
+        dim ? (document.documentElement.dataset.mode==='dark'?'#202321':'#f8f7f2') : (document.documentElement.dataset.mode==='dark'?'#272c29':'#e9eee6'),
         1,
         1,
         true,
@@ -220,13 +220,13 @@
               [a * 8, v + 37 - Math.abs(a) * 4.1],
               [a * 8, v + 41 - Math.abs(a) * 4.1],
             ],
-            ice,
+            ice(),
             1.7,
             0.8,
           );
       let grad = g.createLinearGradient(-44, v - 30, 50, v + 36);
-      grad.addColorStop(0, dim ? '#242747' : i === 0 ? '#218786' : '#5068c1');
-      grad.addColorStop(1, '#11173c');
+      grad.addColorStop(0, dim ? (document.documentElement.dataset.mode==='dark'?'#272c29':'#e9eee6') : i === 0 ? (document.documentElement.dataset.mode==='dark'?'#859488':'#638a71') : (document.documentElement.dataset.mode==='dark'?'#859488':'#638a71'));
+      grad.addColorStop(1, (document.documentElement.dataset.mode==='dark'?'#202321':'#f8f7f2'));
       line(edge, grad, 1, 1, true);
       line(edge, c, k ? 1.25 : 2, dim ? 0.25 : 0.95);
     }
@@ -234,6 +234,7 @@
     glyph(i);
     g.restore();
   }
+  window.addEventListener('themechange',()=>draw());
   function draw() {
     if (!cv.width) return;
     g.clearRect(0, 0, 720, 610);
@@ -244,7 +245,7 @@
         let u = (i - j) * 15,
           v = (i + j) * 8.8,
           d = 1 - (u / 346) ** 2 - (v / 298) ** 2;
-        if (d > 0) dot(360 + u + x * 11, 303 + v + y * 9, 1.24, blue, 0.37 * d);
+        if (d > 0) dot(360 + u + x * 11, 303 + v + y * 9, 1.24, blue(), 0.37 * d);
       }
     nodes.forEach((n, i) => {
       let a = n.u - 360,
@@ -264,7 +265,7 @@
       let a = nodes[i],
         b = nodes[j],
         on = pick >= 0 ? depth[i] != null : hot < 0 || hot === i || hot === j;
-      let c = pick >= 0 ? (depth[i] === 0 ? mint : violet) : hot === i || i === 0 ? mint : blue;
+      let c = pick >= 0 ? (depth[i] === 0 ? mint() : violet()) : hot === i || i === 0 ? mint() : blue();
       let f = on ? (hot < 0 && pick < 0 ? 0.77 : 1) : 0.095;
       let u = a.x,
         v = a.y,
@@ -299,7 +300,7 @@
         if (s < 0 || s > 1) continue;
         const [px, py] = curve(s, 3 * sin(t + k));
         if (!m) halo(px, py, 19, c, 0.69);
-        dot(px, py, 3.7 - m * 0.13, m < 3 ? ice : c, 1 - m / 24);
+        dot(px, py, 3.7 - m * 0.13, m < 3 ? ice() : c, 1 - m / 24);
       }
     });
     g.globalCompositeOperation = 'source-over';
